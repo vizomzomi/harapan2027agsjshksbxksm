@@ -308,11 +308,34 @@
           muat();
         }, 1000);
   }
+  function tombolPublik() {
+    const t = el('publik');
+    t.hidden = !saya.harapan;
+    t.textContent = saya.tampil ? 'Sembunyikan harapanku' : 'Publikasikan harapanku';
+    t.classList.toggle('tipis', !!saya.tampil);
+  }
+  el('publik').onclick = async () => {
+    const t = el('publik');
+    t.disabled = true;
+    try {
+      saya.tampil = (await api('publikasi', { tampil: !saya.tampil })).tampil;
+      tombolPublik();
+      el('pesan').textContent = saya.tampil
+        ? 'Harapanmu akan tampil di daftar harapan.'
+        : 'Harapanmu disembunyikan.';
+      if (buka) await ambilSemua();
+    } catch (e) {
+      el('pesan').textContent = e.message;
+    }
+    t.disabled = false;
+  };
   async function render(d) {
     ({ saya, buka } = d);
     el('popup').hidden = true;
+    el('pesan').textContent = '';
     el('keluar').hidden = false;
     el('tulis').hidden = !!saya.harapan;
+    tombolPublik();
     if (!(buka && saya.harapan)) el('hasil').hidden = true;
     el('info').textContent =
       saya.harapan && !buka ? 'Harapanmu sudah tersimpan di kapsul.' : 'Halo, ' + saya.nama + '!';
