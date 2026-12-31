@@ -308,34 +308,12 @@
           muat();
         }, 1000);
   }
-  function tombolPublik() {
-    const t = el('publik');
-    t.hidden = !saya.harapan;
-    t.textContent = saya.tampil ? 'Sembunyikan harapanku' : 'Publikasikan harapanku';
-    t.classList.toggle('tipis', !!saya.tampil);
-  }
-  el('publik').onclick = async () => {
-    const t = el('publik');
-    t.disabled = true;
-    try {
-      saya.tampil = (await api('publikasi', { tampil: !saya.tampil })).tampil;
-      tombolPublik();
-      el('pesan').textContent = saya.tampil
-        ? 'Harapanmu akan tampil di daftar harapan.'
-        : 'Harapanmu disembunyikan.';
-      if (buka) await ambilSemua();
-    } catch (e) {
-      el('pesan').textContent = e.message;
-    }
-    t.disabled = false;
-  };
   async function render(d) {
     ({ saya, buka } = d);
     el('popup').hidden = true;
     el('pesan').textContent = '';
     el('keluar').hidden = false;
     el('tulis').hidden = !!saya.harapan;
-    tombolPublik();
     if (!(buka && saya.harapan)) el('hasil').hidden = true;
     el('info').textContent =
       saya.harapan && !buka ? 'Harapanmu sudah tersimpan di kapsul.' : 'Halo, ' + saya.nama + '!';
@@ -597,10 +575,28 @@
     return i;
   }
   let tergambar;
+  function tombolPublik(o) {
+    const t = buat(
+      'button',
+      o.tampil ? 'terbit tipis' : 'terbit',
+      o.tampil ? 'Sembunyikan harapanku' : 'Publikasikan harapanku',
+    );
+    t.onclick = async () => {
+      t.disabled = true;
+      try {
+        o.tampil = (await api('publikasi', { tampil: !o.tampil })).tampil;
+        tampilDaftar();
+      } catch (e) {
+        t.textContent = e.message;
+        t.disabled = false;
+      }
+    };
+    return t;
+  }
   function tampilDaftar() {
     const q = el('cari').value.toLowerCase();
 
-    const tanda = JSON.stringify([q, semua.map((o) => [o.id, o.n, o.harapan])]);
+    const tanda = JSON.stringify([q, semua.map((o) => [o.id, o.n, o.harapan, o.tampil])]);
     if (tanda === tergambar) return;
     const pertama = tergambar === undefined;
     tergambar = tanda;
@@ -614,7 +610,7 @@
         atas.append(gbr(o.foto), buat('b', '', o.nama));
         if (punya(o)) {
           b.classList.add('saya');
-          atas.append(buat('span', 'tanda', 'Harapanmu'));
+          atas.append(buat('span', 'tanda', o.tampil ? 'Harapanmu · Publik' : 'Harapanmu · Privat'));
         }
         b.append(
           atas,
@@ -624,8 +620,9 @@
         b.onclick = () => {
           location.hash = 'h-' + o.id;
         };
-        return b;
-      });
+        return punya(o) ? [b, tombolPublik(o)] : b;
+      })
+      .flat();
     el('isi').replaceChildren(...hasil);
     if (!hasil.length)
       el('isi').replaceChildren(buat('p', '', q ? 'Nama tidak ditemukan.' : 'Belum ada harapan.'));
@@ -720,7 +717,10 @@
     if (h === 'semua') {
       el('daftar').hidden = false;
       if (semua.length) tampilDaftar();
-      else el('isi').replaceChildren(buat('p', '', 'Memuat…'));
+      else {
+        tergambar = undefined; // supaya "Memuat…" pasti diganti walau daftarnya kosong
+        el('isi').replaceChildren(buat('p', '', 'Memuat…'));
+      }
       try {
         await ambilSemua();
         tampilDaftar();
