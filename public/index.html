@@ -72,16 +72,19 @@ html{background:#070d2a;color-scheme:dark}body{background:none}
 @keyframes arak{to{transform:translateX(45px)}}@keyframes lintas{0%{transform:translate(0,0) rotate(-25deg)}18%,100%{transform:translate(-130vw,60vw) rotate(-25deg)}}
 h1 span{display:block;font-size:3.6rem;color:#b8caff}
 #info{display:inline-block;margin:8px 0 0;padding:4px 18px;border:1px solid var(--garis);border-radius:99px;background:#101a45aa;color:#fff;font-size:.875rem}
-#wadah{position:relative;width:170px;margin:28px auto 36px}
-#dudukan{position:relative;z-index:4;display:block;width:260px;margin:-30px 0 0 -45px;overflow:visible;pointer-events:none;filter:drop-shadow(0 12px 14px #0008)}
+#wadah{position:relative;width:184px;margin:28px auto 36px}
+#wadah::after{content:"";position:absolute;left:-30px;right:-30px;bottom:-14px;height:20px;border-radius:50%;background:radial-gradient(#5fd4ff66,#0000 70%)}
+#wadah #kapsul{position:relative;z-index:1;display:block;width:184px;height:340px;margin:0;padding:0;overflow:hidden;border-radius:92px 92px 26px 26px;border:2px solid #9fe3ff;background:linear-gradient(90deg,#8fd8ff30,#ffffff08 18%,#05103040 50%,#ffffff08 82%,#8fd8ff2a);box-shadow:inset 0 0 30px #4fc3ff44,inset 0 -50px 50px #3562e866,0 0 0 5px #9fe3ff14,0 0 42px #3fb8ff66,0 18px 40px #0008}
+.atas{position:absolute;z-index:2;left:0;right:0;top:0;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding-top:8px;background:linear-gradient(90deg,#070b1f,#26376f 22%,#8aa0d8 36%,#2b3d7c 52%,#111b45 80%,#060a1c);border-bottom:2px solid #7ee6ff;box-shadow:0 2px 14px #4fd8ff,0 9px 0 -2px #111b45,0 11px 0 -2px #7ee6ff88}
+.atas svg{width:22px;height:22px;filter:drop-shadow(0 0 5px #7ee6ff)}.atas b{font:italic 900 1.45rem Inter,sans-serif;letter-spacing:3px;text-shadow:0 0 12px #4fd8ff}
+#wadah #kapsul::before{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:30px;border-top:2px solid #7ee6ff;background:linear-gradient(90deg,#070b1f,#3a4f94 36%,#111b45 75%,#060a1c);box-shadow:0 -2px 14px #4fd8ffaa}
+#wadah #kapsul::after{content:"";position:absolute;z-index:3;left:14px;top:36px;bottom:42px;width:9px;border-radius:9px;background:linear-gradient(#ffffffaa,#ffffff14 60%,#ffffff55);pointer-events:none}
+#kapsul .bola{position:absolute;width:34px;height:34px;border:0;border-radius:50%;z-index:1;font-style:normal;background:center/cover;box-shadow:inset -6px -7px 9px #000a,inset 2px 3px 6px #fff9,inset 0 0 0 2px var(--w),0 4px 6px #0009;animation:jatuh 1.2s cubic-bezier(.3,1.35,.5,1) backwards}
+#kapsul .bola::after{content:"";position:absolute;left:6px;top:4px;width:12px;height:8px;border-radius:50%;background:radial-gradient(#fff,#fff0 70%);transform:rotate(-35deg)}
+#kapsul .bola.ku{--w:#ffe27a!important;box-shadow:inset -6px -7px 9px #000a,inset 2px 3px 6px #fff9,inset 0 0 0 2px var(--w),0 0 12px #ffd94a}
+#kapsul b.bola:only-of-type{left:73px!important}
+#dudukan{position:relative;z-index:4;display:block;width:260px;margin:-30px 0 0 -38px;overflow:visible;pointer-events:none;filter:drop-shadow(0 12px 14px #0008)}
 .lampu{filter:drop-shadow(0 0 4px #6fb8ff);animation:nyala 2.4s ease-in-out infinite alternate}@keyframes nyala{from{opacity:.45}}
-#wadah::after{content:"";position:absolute;left:-30px;right:-30px;bottom:-14px;height:20px;z-index:0;border-radius:50%;background:radial-gradient(#8fabff77,#0000 70%)}
-#wadah #kapsul{position:relative;display:block;width:170px;height:330px;margin:0;padding:0;overflow:hidden;border-radius:85px;border:2px solid #cfdcff;background:linear-gradient(90deg,#ffffff38,#ffffff0a 22%,#ffffff05 70%,#ffffff26);box-shadow:inset 0 -24px 36px #5c7cff55,0 18px 40px #0007,0 0 36px #5c7cff55}
-.atas{position:absolute;z-index:2;left:0;right:0;top:0;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(90deg,#1b2a78,#4f74e8 28%,#86a6ff 40%,#4668da 62%,#17246a);border-bottom:8px solid #dfe7ff;box-shadow:0 6px 12px #0005}
-.atas svg{width:30px;height:30px}.atas b{font:italic 900 1.5rem Inter,sans-serif;letter-spacing:1px}
-#wadah #kapsul::after{content:"";position:absolute;z-index:3;left:18px;top:42px;bottom:52px;width:13px;border-radius:9px;background:linear-gradient(#ffffffaa,#ffffff35);pointer-events:none}
-#kapsul .bola{width:38px;height:38px;border-width:2px;box-shadow:0 3px 8px #0007;z-index:1}
-#kapsul img.bola:only-of-type{left:64px!important}
 #kapsul .debu{position:absolute;bottom:-6px;width:4px;height:4px;border-radius:50%;background:#dfe7ff;opacity:0;animation:naikDebu 4s linear infinite}
 @keyframes naikDebu{20%{opacity:.8}to{transform:translateY(-240px);opacity:0}}
 /* aksi */
@@ -94,7 +97,7 @@ input:focus-visible,textarea:focus-visible{outline:none;border-color:#9db3ff}
 .halaman header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#0d1850f2}
 .halaman header h2{font-size:1.2rem;line-height:1}.bulat{flex:none;display:grid;place-items:center;width:40px;height:40px;min-height:40px;margin:0;padding:0;border-radius:12px;background:#ffffff14;border:1px solid var(--garis)}.bulat svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .lebar{max-width:520px;margin:auto;padding:0 16px}
-.kartu{display:block;width:100%;margin-top:12px;padding:16px;text-align:left;background:#121d52;border:1px solid var(--garis);border-radius:18px;font-weight:400}.kartu.baru{animation:naik .35s backwards}
+.kartu{display:block;width:100%;margin-top:12px;padding:16px;text-align:left;background:#121d52;border:1px solid var(--garis);border-radius:18px;font-weight:400}.kartu.saya{border:2px solid #ffe27a;background:linear-gradient(135deg,#26306a,#121d52 70%)}.tanda{margin-left:auto;flex:none;padding:3px 10px;border-radius:99px;background:#ffe27a;color:#17205a;font-size:.75rem;font-weight:700}.kartu.baru{animation:naik .35s backwards}
 .orang{display:flex;align-items:center;gap:10px;min-width:0}.orang img,.komen img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #9db3ff;flex:none}.orang b{overflow-wrap:anywhere}
 .cuplik{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:10px 0;color:var(--teks)}.kartu small{color:var(--redup)}
 .jawab{margin-top:12px;padding:12px;border-radius:12px;background:#080e33}.jawab p{margin:4px 0 0}
@@ -115,8 +118,8 @@ h3{font-size:1rem;margin:22px 0 0}
 <g fill="url(#logam)" stroke="#b9caff" stroke-width="1">
 <path d="M8 82v16a122 16 0 0 0 244 0V82z"/><ellipse cx="130" cy="82" rx="122" ry="16"/>
 <path d="M30 60v18a100 14 0 0 0 200 0V60z"/><ellipse cx="130" cy="60" rx="100" ry="14"/>
-<path d="M66 10Q130 36 194 10L184 56Q130 72 76 56Z"/></g>
-<g fill="none" stroke="#dfe7ff" stroke-linecap="round"><path d="M66 10Q130 36 194 10" stroke-width="3"/>
+<path d="M34 10Q130 28 226 10V36Q130 62 34 36Z"/></g>
+<g fill="none" stroke="#dfe7ff" stroke-linecap="round"><path d="M34 10Q130 28 226 10" stroke-width="3"/><path class="lampu" d="M42 29Q130 50 218 29" stroke="#7ee6ff" stroke-width="2.5"/>
 <g class="lampu" stroke="#8fd0ff" stroke-width="2.5"><path d="M36 70a100 14 0 0 0 188 0"/><path d="M14 90a122 16 0 0 0 232 0"/></g></g>
 <rect x="55" y="98" width="150" height="19" rx="6" fill="#070d2a" stroke="#9db3ff"/>
 <text id="plakat" x="130" y="111" text-anchor="middle" fill="#f4f1ea" font-size="9" font-weight="700" letter-spacing="1">KAPSUL HARAPAN</text></svg></div>

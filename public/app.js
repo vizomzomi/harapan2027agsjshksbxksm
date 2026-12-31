@@ -30,13 +30,20 @@ for (let i = 0; i < 9; i++) {
   d.className = 'debu'; d.style.left = 16 + Math.random() * 130 + 'px'; d.style.animationDelay = -i * .47 + 's';
   el('kapsul').append(d);
 }
-function bola(foto, i) {
-  const b = new Image();
-  b.src = foto; b.alt = ''; b.className = 'bola';
-  const [kiri, bawah] = [[44, 12], [84, 12], [64, 52], [24, 52], [104, 52], [64, 92], [24, 92], [104, 92], [64, 132], [24, 132], [104, 132]][i];
-  b.style.left = kiri + 'px';
-  b.style.bottom = bawah + 'px';
-  b.style.animationDelay = i * .08 + 's, 1.5s';
+// tumpukan bola selang-seling: baris 5 lalu 4, dari bawah
+const TEMPAT = [];
+for (let baris = 0; baris < 6; baris++) {
+  const urut = baris % 2 ? [1, 2, 0, 3] : [2, 1, 3, 0, 4];
+  urut.forEach(k => TEMPAT.push([5 + (baris % 2 ? 17 : 0) + k * 34, 30 + baris * 30]));
+}
+function bola(foto, i, punyaku) {
+  const b = document.createElement('b');
+  b.className = punyaku ? 'bola ku' : 'bola';
+  b.style.backgroundImage = 'url("' + foto + '")';
+  b.style.setProperty('--w', 'hsl(' + (190 + i * 47) % 360 + ' 90% 75%)');
+  b.style.left = TEMPAT[i][0] + 'px';
+  b.style.bottom = TEMPAT[i][1] + 'px';
+  b.style.animationDelay = i * .05 + 's';
   el('kapsul').append(b);
 }
 async function ambilSemua() {
@@ -49,12 +56,11 @@ async function render(d) {
   el('hasil').hidden = !(buka && saya.harapan);
   el('info').textContent = saya.harapan && !buka ? 'Harapanmu tersimpan. Dibuka 1 Januari 2027 pukul 00.00 WIB.' : 'Halo, ' + saya.nama + '!';
   el('kapsul').querySelectorAll('.bola').forEach(b => b.remove());
-  el('plakat').textContent = 'KAPSUL ' + saya.nama.slice(0, 14).toUpperCase();
-  if (saya.harapan) bola(saya.foto, 0);
+  if (saya.harapan) bola(saya.foto, 0, true);
   if (buka) {
     await ambilSemua().catch(() => {});
   }
-  if (buka) semua.filter(o => o.id !== saya.id).slice(0, 10).forEach((o, i) => bola(o.foto, i + 1));
+  if (buka) semua.filter(o => o.id !== saya.id).slice(0, TEMPAT.length - 1).forEach((o, i) => bola(o.foto, i + 1));
   if (!el('hasil').hidden) await Sertifikat.tampil({ nama: saya.nama, foto: saya.foto, harapan: saya.harapan, balasan: saya.balasan });
   if (saya.harapan && !buka) setTimeout(muat, Math.min(Math.max(Date.parse('2027-01-01T00:00:00+07:00') - Date.now(), 5000), 36e5));
 }
@@ -208,9 +214,11 @@ function tampilDaftar() {
   if (tanda === tergambar) return;
   const pertama = tergambar === undefined;
   tergambar = tanda;
-  const hasil = semua.filter(o => o.nama.toLowerCase().includes(q)).map(o => {
+  const punya = o => o.id === saya.id;
+  const hasil = semua.filter(o => o.nama.toLowerCase().includes(q)).sort((x, y) => punya(y) - punya(x)).map(o => {
     const b = buat('button', pertama ? 'kartu baru' : 'kartu'), atas = buat('div', 'orang');
     atas.append(gbr(o.foto), buat('b', '', o.nama));
+    if (punya(o)) { b.classList.add('saya'); atas.append(buat('span', 'tanda', 'Harapanmu')); }
     b.append(atas, buat('span', 'cuplik', o.harapan), buat('small', '', (o.n || 0) + ' komentar · Lihat selengkapnya'));
     b.onclick = () => { location.hash = 'h-' + o.id; };
     return b;
