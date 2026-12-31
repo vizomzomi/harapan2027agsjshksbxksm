@@ -10,7 +10,11 @@
   async function api(a, body) {
     const r = await fetch('/api?a=' + a, {
       method: body ? 'POST' : 'GET',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + token,
+        'X-Zona': -new Date().getTimezoneOffset(),
+      },
       body: body && JSON.stringify(body),
     });
     const d = await r.json().catch(() => ({ pesan: 'Server tidak merespons' }));
@@ -216,6 +220,32 @@
     );
     scrollTo({ top: 0, behavior: 'smooth' });
   }
+  let pengingat,
+    cobaLagi = 0;
+  function aturJadwal(waktu) {
+    clearInterval(pengingat);
+    const target = new Date(waktu);
+    const jam = target.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const tanggal = target.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    el('jadwal').replaceChildren(
+      'Terbuka jam ',
+      buat('b', '', jam),
+      buat('br'),
+      'tanggal ',
+      buat('b', '', tanggal),
+    );
+    pengingat = buka
+      ? null
+      : setInterval(() => {
+          if (Date.now() < target || Date.now() < cobaLagi) return;
+          cobaLagi = Date.now() + 5000;
+          muat();
+        }, 1000);
+  }
   async function render(d) {
     ({ saya, buka } = d);
     el('popup').hidden = true;
@@ -237,22 +267,22 @@
         .slice(0, TEMPAT.length - 1)
         .forEach((o, i) => bola(o.foto, i + 1));
     if (buka && saya.harapan) await bukaKapsul();
-    if (saya.harapan && !buka)
-      setTimeout(
-        muat,
-        Math.min(Math.max(Date.parse('2027-01-01T00:00:00+07:00') - Date.now(), 5000), 36e5),
-      );
+    aturJadwal(d.waktu);
   }
   async function muat() {
     if (!token) return void (el('popup').hidden = false);
     try {
+      el('pesan').textContent = '';
       await render(await api('saya'));
     } catch (e) {
       if (e.status === 401) {
         localStorage.removeItem('token');
         token = null;
         el('popup').hidden = false;
-      } else el('pesan').textContent = e.message;
+      } else {
+        el('pesan').textContent = e.message;
+        if (!pengingat) setTimeout(muat, 15000);
+      }
     }
   }
   document.querySelectorAll('[data-mode]').forEach(
