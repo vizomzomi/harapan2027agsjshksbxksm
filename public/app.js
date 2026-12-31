@@ -9,9 +9,12 @@ async function api(a, body) {
   return d;
 }
 function getar() {
-  const k = el('kapsul');
+  const k = el('wadah');
   k.classList.remove('getar'); void k.offsetWidth; k.classList.add('getar');
   navigator.vibrate?.([80, 40, 80]);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) k.querySelectorAll('.bola').forEach((b, i) => b.animate(
+    [0, -110, 0, -55, 0, -20, 0].map((y, n) => ({ translate: (n % 2 ? (i % 2 ? 9 : -9) : 0) + 'px ' + y + 'px' })),
+    { duration: 1100, delay: i * 40, easing: 'ease-in-out' }));
 }
 function bola(foto, i) {
   const b = new Image();
@@ -115,34 +118,89 @@ el('video').onclick = () => {
   const tipe = ['video/mp4', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
   const r = new MediaRecorder(el('c').captureStream(30), { mimeType: tipe, videoBitsPerSecond: 8e6 }), data = [];
   r.ondataavailable = e => data.push(e.data);
-  r.onstop = () => { unduh(new Blob(data, { type: tipe }), 'harapan-2027.' + tipe.split('/')[1]); el('video').disabled = false; el('video').textContent = 'Download video'; };
-  el('video').disabled = true; el('video').textContent = 'Merekam 9 detik…';
+  r.onstop = () => { unduh(new Blob(data, { type: tipe }), 'harapan-2027.' + tipe.split('/')[1]); el('video').disabled = false; el('tVideo').textContent = 'Video'; };
+  el('video').disabled = true; el('tVideo').textContent = 'Merekam…';
   Sertifikat.putar(); r.start(); setTimeout(() => r.stop(), 9000);
 };
 
+function buat(tag, kelas, teks) {
+  const e = document.createElement(tag);
+  if (kelas) e.className = kelas;
+  if (teks) e.textContent = teks;
+  return e;
+}
+function gbr(src) { const i = new Image(); i.src = src; i.alt = ''; i.loading = 'lazy'; return i; }
 function tampilDaftar() {
   const q = el('cari').value.toLowerCase();
   const hasil = semua.filter(o => o.nama.toLowerCase().includes(q)).map(o => {
-    const b = document.createElement('button'), i = new Image(), s = document.createElement('span');
-    b.className = 'tipis baris'; i.src = o.foto; i.alt = ''; i.loading = 'lazy'; s.textContent = o.nama;
-    b.append(i, s); b.onclick = () => { location.hash = 'h-' + o.id; };
+    const b = buat('button', 'kartu'), atas = buat('div', 'orang');
+    atas.append(gbr(o.foto), buat('b', '', o.nama));
+    b.append(atas, buat('span', 'cuplik', o.harapan), buat('small', '', (o.n || 0) + ' komentar · Lihat selengkapnya'));
+    b.onclick = () => { location.hash = 'h-' + o.id; };
     return b;
   });
   el('isi').replaceChildren(...hasil);
-  if (!hasil.length) el('isi').textContent = 'Tidak ada yang cocok.';
+  if (!hasil.length) el('isi').replaceChildren(buat('p', '', q ? 'Nama tidak ditemukan.' : 'Belum ada harapan.'));
 }
+let aktif, balasKe = null;
+function batalBalas() { balasKe = null; el('membalas').hidden = true; }
+function tampilKomen(list) {
+  const baris = (c, anak) => {
+    const r = buat('div', anak ? 'komen anak' : 'komen'), isi = buat('div'), g = buat('div', 'gelembung');
+    g.append(buat('b', '', c.nama), buat('p', 'teks', c.teks));
+    const balas = buat('button', '', 'Balas');
+    balas.type = 'button';
+    balas.onclick = () => {
+      balasKe = c.id; el('membalas').hidden = false;
+      el('membalas').firstChild.textContent = 'Membalas ' + c.nama;
+      el('teksKomen').focus();
+    };
+    isi.append(g, buat('small', '', new Date(c.waktu).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })), balas);
+    if (c.bisaHapus) {
+      const h = buat('button', '', 'Hapus'); h.type = 'button';
+      h.onclick = async () => {
+        if (h.textContent === 'Hapus') return void (h.textContent = 'Yakin hapus?');
+        const w = aktif;
+        try { const d = await api('hapus', { id: w, cid: c.id }); if (w === aktif) tampilKomen(d.list); }
+        catch (e) { h.textContent = e.message; }
+      };
+      isi.append(h);
+    }
+    r.append(gbr(c.foto), isi);
+    return r;
+  };
+  const urut = list.filter(c => !c.balasKe).flatMap(c => [baris(c), ...list.filter(a => a.balasKe === c.id).map(a => baris(a, true))]);
+  el('jumlah').textContent = 'Komentar (' + list.length + ')';
+  el('komen').replaceChildren(...urut);
+  if (!urut.length) el('komen').append(buat('p', '', 'Belum ada komentar. Jadi yang pertama!'));
+}
+el('batalBalas').onclick = batalBalas;
+el('fKomen').onsubmit = async e => {
+  e.preventDefault();
+  const w = aktif; el('kirimKomen').disabled = true; el('kirimKomen').textContent = '…';
+  try {
+    const d = await api('komentar', { id: w, teks: el('teksKomen').value, balasKe });
+    if (w === aktif) { el('teksKomen').value = ''; batalBalas(); tampilKomen(d.list); }
+  } catch (x) { el('membalas').hidden = false; el('membalas').firstChild.textContent = x.message; }
+  el('kirimKomen').disabled = false; el('kirimKomen').textContent = 'Kirim';
+};
 async function rute() {
   const h = location.hash.slice(1);
   el('daftar').hidden = el('detail').hidden = true;
+  document.body.style.overflow = h && buka ? 'hidden' : '';
   if (!h || !buka) return;
   if (h === 'semua') {
-    el('daftar').hidden = false; el('isi').textContent = 'Memuat…';
-    try { await ambilSemua(); tampilDaftar(); } catch (e) { el('isi').textContent = e.message; }
+    el('daftar').hidden = false; el('isi').replaceChildren(buat('p', '', 'Memuat…'));
+    try { await ambilSemua(); tampilDaftar(); } catch (e) { el('isi').replaceChildren(buat('p', '', e.message)); }
   } else {
     const o = semua.find(x => 'h-' + x.id === h);
     if (!o) return void (location.hash = 'semua');
-    el('detail').hidden = false; el('dFoto').src = o.foto;
+    aktif = o.id; batalBalas(); el('teksKomen').value = '';
+    el('detail').hidden = false; el('detail').scrollTop = 0; el('dFoto').src = o.foto;
     el('dNama').textContent = o.nama; el('dHarapan').textContent = o.harapan; el('dBalasan').textContent = o.balasan;
+    el('komen').replaceChildren(buat('p', '', 'Memuat komentar…'));
+    try { const d = await api('komentar&id=' + o.id); if (aktif === o.id) tampilKomen(d.list); }
+    catch (e) { el('komen').replaceChildren(buat('p', '', e.message)); }
   }
 }
 el('lihat').onclick = () => { location.hash = 'semua'; };

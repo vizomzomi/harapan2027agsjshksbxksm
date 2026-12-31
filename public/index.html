@@ -60,12 +60,50 @@ main>#kapsul{margin:28px auto 24px}
 #kc{touch-action:none;cursor:move;margin:0 auto;border-radius:12px;max-width:calc(58dvh * .888)}
 #zoom{padding:0;accent-color:#9db3ff;height:32px;background:none;border:0}
 .tiga{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+/* kapsul */
+body{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,#0000) 0 0/160px 190px,radial-gradient(1px 1px at 70% 80%,#cdd9ff,#0000) 0 0/110px 130px,radial-gradient(circle at 50% 30%,#1c34a0,#050a26 70%);background-attachment:fixed}
+h1{text-shadow:0 0 18px #6f9bff}h1 span{display:block;font-size:4rem;background:linear-gradient(#fff 40%,#9db3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#info{display:inline-block;margin:8px 0 0;padding:4px 18px;border:1px solid #9db3ff;border-radius:99px;color:#fff;font-size:.875rem}
+#wadah{position:relative;width:280px;margin:22px auto 24px;padding-bottom:10px}
+#wadah::before,#wadah::after{content:"";position:absolute;bottom:-12px;width:110px;height:56px;border-radius:50%;background:#4f6fe0;box-shadow:30px -18px 0 -6px #5d7ff0,-24px 8px 0 #2f48b0;filter:blur(7px);opacity:.75}
+#wadah::before{left:-6px}#wadah::after{right:18px}
+.tutup{width:204px;height:66px;margin:0 auto -4px;border-radius:70px 70px 14px 14px;background:linear-gradient(90deg,#1c2f8f,#8fb0ff 45%,#3a57c8 60%,#14227a);border:2px solid #cfe0ff;box-shadow:0 0 22px #6f9bff;display:grid;place-items:center;position:relative;z-index:1}
+#wadah #kapsul{width:184px;height:270px;margin:0 auto;border-radius:30px 30px 48px 48px;position:relative;z-index:1}
+.alas{width:202px;height:34px;margin:-6px auto 0;border-radius:14px;background:linear-gradient(90deg,#14227a,#7f9cf5,#14227a);border:2px solid #cfe0ff;box-shadow:0 14px 0 -4px #101d66,0 16px 34px 6px #4f7dff;position:relative;z-index:1}
+.orbit{position:absolute;left:-12px;right:-12px;top:150px;height:96px;border-radius:50%;border:2px solid #0000;border-bottom-color:#cfe0ff;filter:drop-shadow(0 0 7px #6f9bff);transform:rotate(-14deg);animation:melayang 4s ease-in-out infinite alternate}
+.dua2{top:220px;animation-delay:-2s}@keyframes melayang{to{transform:rotate(-8deg) translateY(-10px)}}
+/* aksi */
+.aksi{margin-top:16px;padding:16px;border-radius:20px;background:#101a45cc;border:1px solid var(--garis)}.aksi .dua{margin:8px 0 0}
+.aksi button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 0;white-space:nowrap}
+.aksi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+input:focus-visible,textarea:focus-visible{outline:none;border-color:#9db3ff}
+/* halaman daftar & detail */
+.halaman{background:linear-gradient(#0d1850,#050a26 55%);padding:0 0 calc(24px + env(safe-area-inset-bottom));animation:naik .3s}
+.halaman header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#0d1850f2}
+.bulat{width:44px;margin:0;padding:0;border-radius:50%;background:#ffffff1a;font-size:1.3rem}
+.lebar{max-width:520px;margin:auto;padding:0 16px}
+.kartu{display:block;width:100%;margin-top:12px;padding:16px;text-align:left;background:#121d52;border:1px solid var(--garis);border-radius:18px;font-weight:400;animation:naik .35s}
+.orang{display:flex;align-items:center;gap:10px;min-width:0}.orang img,.komen img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #9db3ff;flex:none}.orang b{overflow-wrap:anywhere}
+.cuplik{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:10px 0;color:var(--teks)}.kartu small{color:var(--redup)}
+.jawab{margin-top:12px;padding:12px;border-radius:12px;background:#080e33}.jawab p{margin:4px 0 0}
+h3{font-size:1rem;margin:22px 0 0}
+.komen{display:flex;gap:10px;margin-top:14px}.komen.anak{margin-left:40px}.komen.anak img{width:30px;height:30px}
+.komen>div{min-width:0;flex:1}.komen .gelembung{background:#121d52;border-radius:4px 16px 16px 16px;padding:8px 12px}.komen p{margin:0}
+.komen small{color:var(--redup)}.komen button,#membalas button{width:auto;min-height:36px;margin:0;padding:4px 10px;background:none;color:#9db3ff;font-size:.8rem}
+#fKomen{position:sticky;bottom:0;margin-top:16px;padding:6px 0 10px;background:#050a26}
+.baris2{display:flex;gap:8px}.baris2 input{margin:0;min-width:0}.baris2 button{width:auto;margin:0}
+#membalas{display:flex;justify-content:space-between;align-items:center;color:var(--redup);font-size:.85rem}
 </style></head><body>
 <main>
-<h1>Kapsul Harapan<br>2027</h1><p id="info">Titip harapanmu, buka di tahun baru.</p>
-<button id="kapsul" aria-label="Ketuk kapsul"></button>
+<h1>Kapsul Harapan<span>2027</span></h1><p id="info">Titip harapanmu, buka di tahun baru.</p>
+<div id="wadah"><i class="orbit"></i><i class="orbit dua2"></i>
+<div class="tutup" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg></div>
+<button id="kapsul" aria-label="Ketuk kapsul"></button><div class="alas"></div></div>
 <section id="tulis" hidden><label for="harapan">Harapanmu (maks. 220 karakter, sekali kirim)</label><textarea id="harapan" rows="4" maxlength="220"></textarea><button id="kirim">Kirim ke kapsul</button></section>
-<section id="hasil" hidden><canvas id="c" width="1080" height="1920"></canvas><div class="dua"><button id="gambar">Download gambar</button><button id="video" class="tipis">Download video</button></div><button id="lihat" class="tipis">Lihat harapan orang lain</button></section>
+<section id="hasil" hidden><canvas id="c" width="1080" height="1920"></canvas><div class="aksi"><b>Simpan kenanganmu</b><div class="dua">
+<button id="gambar"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg><span>Gambar</span></button>
+<button id="video" class="tipis"><svg viewBox="0 0 24 24"><path d="M3 6h12v12H3zM15 10l6-3v10l-6-3"/></svg><span id="tVideo">Video</span></button></div>
+<button id="lihat" class="tipis">Lihat harapan orang lain</button></div></section>
 <p id="pesan" role="status"></p>
 <button id="keluar" class="tipis" hidden>Keluar</button>
 </main>
@@ -83,8 +121,12 @@ main>#kapsul{margin:28px auto 24px}
 <label for="zoom">Perbesar</label><input id="zoom" type="range" min="1" max="5" step="0.01" value="1">
 <div class="tiga"><button type="button" id="batal" class="tipis">Batal</button><button type="button" id="putar" class="tipis">Putar</button><button type="button" id="pakai">Pakai</button></div>
 </div></div>
-<div id="daftar" class="lapis" hidden><div class="kotak"><button class="tipis" data-kembali>Kembali</button><label for="cari">Cari nama</label><input id="cari" type="search"><div id="isi"></div></div></div>
-<div id="detail" class="lapis" hidden><div class="kotak"><button class="tipis" data-kembali>Kembali</button><img class="besar" id="dFoto" alt=""><h2 id="dNama"></h2><b>Harapan</b><p class="teks" id="dHarapan"></p><b>Balasan</b><p class="teks" id="dBalasan"></p></div></div>
+<div id="daftar" class="lapis halaman" hidden><header><button class="bulat" data-kembali aria-label="Kembali">&#8592;</button><h2>Harapan Semua</h2></header>
+<div class="lebar"><input id="cari" type="search" placeholder="Cari nama…" aria-label="Cari nama"><div id="isi"></div></div></div>
+<div id="detail" class="lapis halaman" hidden><header><button class="bulat" data-kembali aria-label="Kembali">&#8592;</button><h2>Detail Harapan</h2></header>
+<div class="lebar"><article class="kartu"><div class="orang"><img id="dFoto" alt=""><b id="dNama"></b></div><p class="teks" id="dHarapan"></p><div class="jawab"><small>Balasan</small><p class="teks" id="dBalasan"></p></div></article>
+<h3 id="jumlah">Komentar</h3><div id="komen"></div>
+<form id="fKomen"><div id="membalas" hidden><span></span><button type="button" id="batalBalas">Batal</button></div><div class="baris2"><input id="teksKomen" maxlength="200" placeholder="Tulis komentar…" aria-label="Komentar" required><button id="kirimKomen">Kirim</button></div></form></div></div>
 <script src="sertifikat.js"></script>
 <script src="krop.js"></script>
 <script src="app.js"></script>
