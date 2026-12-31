@@ -107,6 +107,8 @@ module.exports = async (req, res) => {
       }
       return res.json({ token: id + '.' + hmac(id) });
     }
+    if (aksi === 'waktu')
+      return res.json({ waktu: WAKTU, isian: process.env.WAKTU_BUKA || null, terbuka: buka });
     const [id, tanda] = String(req.headers.authorization || '')
       .replace('Bearer ', '')
       .split('.');
