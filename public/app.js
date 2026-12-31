@@ -9,18 +9,31 @@ async function api(a, body) {
   return d;
 }
 function getar() {
-  const k = el('wadah');
-  k.classList.remove('getar'); void k.offsetWidth; k.classList.add('getar');
   navigator.vibrate?.([80, 40, 80]);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) k.querySelectorAll('.bola').forEach((b, i) => b.animate(
-    [0, -110, 0, -55, 0, -20, 0].map((y, n) => ({ translate: (n % 2 ? (i % 2 ? 9 : -9) : 0) + 'px ' + y + 'px' })),
-    { duration: 1100, delay: i * 40, easing: 'ease-in-out' }));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // badan kapsul: membal lalu goyang makin pelan
+  el('wadah').animate([
+    { transform: 'none' }, { transform: 'scale(1.06,.93)' }, { transform: 'scale(.96,1.05) rotate(-6deg)' },
+    { transform: 'rotate(5deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(1.5deg)' }, { transform: 'none' }
+  ], { duration: 900, easing: 'ease-out' });
+  el('kapsul').animate([{ filter: 'brightness(1.7)' }, { filter: 'brightness(1)' }], 600);
+  el('kapsul').querySelectorAll('.bola').forEach((b, i) => {
+    const arah = i % 2 ? 1 : -1;
+    b.animate([[0, 0, 0], [34, -150, 180], [0, 0, 360], [-22, -70, 300], [0, 0, 360], [8, -22, 370], [0, 0, 360]]
+      .map(([x, y, r]) => ({ translate: x * arah + 'px ' + y + 'px', rotate: r * arah + 'deg' })),
+      { duration: 1500, delay: i * 45, easing: 'ease-in-out' });
+  });
+}
+for (let i = 0; i < 9; i++) {
+  const d = document.createElement('i');
+  d.className = 'debu'; d.style.left = 16 + Math.random() * 130 + 'px'; d.style.animationDelay = -i * .47 + 's';
+  el('kapsul').append(d);
 }
 function bola(foto, i) {
   const b = new Image();
   b.src = foto; b.alt = ''; b.className = 'bola';
-  b.style.left = 24 + (i % 3) * 47 + (i / 3 & 1) * 8 + 'px';
-  b.style.bottom = 18 + Math.floor(i / 3) * 44 + 'px';
+  b.style.left = 12 + [1, 0, 2][i % 3] * 48 + 'px';
+  b.style.bottom = 14 + Math.floor(i / 3) * 42 + 'px';
   b.style.animationDelay = i * .08 + 's, 1.5s';
   el('kapsul').append(b);
 }
@@ -190,7 +203,8 @@ async function rute() {
   document.body.style.overflow = h && buka ? 'hidden' : '';
   if (!h || !buka) return;
   if (h === 'semua') {
-    el('daftar').hidden = false; el('isi').replaceChildren(buat('p', '', 'Memuat…'));
+    el('daftar').hidden = false;
+    if (semua.length) tampilDaftar(); else el('isi').replaceChildren(buat('p', '', 'Memuat…'));
     try { await ambilSemua(); tampilDaftar(); } catch (e) { el('isi').replaceChildren(buat('p', '', e.message)); }
   } else {
     const o = semua.find(x => 'h-' + x.id === h);

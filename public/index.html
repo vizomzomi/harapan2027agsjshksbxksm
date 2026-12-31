@@ -1,5 +1,6 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070d2a">
 <title>Kapsul Harapan 2027 · Danzclean</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,700;1,800;1,900&family=Lora:ital,wght@0,400;1,600;1,700&display=swap" rel="stylesheet">
 <style>
@@ -61,24 +62,40 @@ main>#kapsul{margin:28px auto 24px}
 #zoom{padding:0;accent-color:#9db3ff;height:32px;background:none;border:0}
 .tiga{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 /* kapsul */
-body{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,#0000) 0 0/160px 190px,radial-gradient(1px 1px at 70% 80%,#cdd9ff,#0000) 0 0/110px 130px,radial-gradient(circle at 50% 30%,#1c34a0,#050a26 70%);background-attachment:fixed}
-h1{text-shadow:0 0 18px #6f9bff}h1 span{display:block;font-size:4rem;background:linear-gradient(#fff 40%,#9db3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-#info{display:inline-block;margin:8px 0 0;padding:4px 18px;border:1px solid #9db3ff;border-radius:99px;color:#fff;font-size:.875rem}
-#wadah{position:relative;width:280px;margin:22px auto 24px;padding-bottom:10px}
-#wadah::before,#wadah::after{content:"";position:absolute;bottom:-12px;width:110px;height:56px;border-radius:50%;background:#4f6fe0;box-shadow:30px -18px 0 -6px #5d7ff0,-24px 8px 0 #2f48b0;filter:blur(7px);opacity:.75}
-#wadah::before{left:-6px}#wadah::after{right:18px}
-.tutup{width:204px;height:66px;margin:0 auto -4px;border-radius:70px 70px 14px 14px;background:linear-gradient(90deg,#1c2f8f,#8fb0ff 45%,#3a57c8 60%,#14227a);border:2px solid #cfe0ff;box-shadow:0 0 22px #6f9bff;display:grid;place-items:center;position:relative;z-index:1}
-#wadah #kapsul{width:184px;height:270px;margin:0 auto;border-radius:30px 30px 48px 48px;position:relative;z-index:1}
-.alas{width:202px;height:34px;margin:-6px auto 0;border-radius:14px;background:linear-gradient(90deg,#14227a,#7f9cf5,#14227a);border:2px solid #cfe0ff;box-shadow:0 14px 0 -4px #101d66,0 16px 34px 6px #4f7dff;position:relative;z-index:1}
-.orbit{position:absolute;left:-12px;right:-12px;top:150px;height:96px;border-radius:50%;border:2px solid #0000;border-bottom-color:#cfe0ff;filter:drop-shadow(0 0 7px #6f9bff);transform:rotate(-14deg);animation:melayang 4s ease-in-out infinite alternate}
-.dua2{top:220px;animation-delay:-2s}@keyframes melayang{to{transform:rotate(-8deg) translateY(-10px)}}
+html{background:#070d2a;color-scheme:dark}body{background:none}
+#langit{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(1px 1px at 20% 30%,#fff9,#0000) 0 0/130px 170px,radial-gradient(1.5px 1.5px at 70% 60%,#cdd9ff88,#0000) 0 0/190px 230px,linear-gradient(#070d2a,#14225e 60%,#2a3f8f)}
+#langit i{position:absolute;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%2090%27%20fill%3D%27%235f78cf%27%3E%3Cpath%20d%3D%27M30%2090a30%2030%200%200%201%202-60%2038%2038%200%200%201%2062-6%2032%2032%200%200%201%2056%2016%2026%2026%200%200%201%2024%2050z%27/%3E%3C/svg%3E") center/contain no-repeat;aspect-ratio:20/9;animation:arak 40s ease-in-out infinite alternate}
+#langit i:nth-child(1){width:190px;left:-70px;top:17%;opacity:.28}
+#langit i:nth-child(2){width:150px;right:-50px;top:43%;opacity:.22;animation-delay:-18s}
+#langit i:nth-child(3){width:340px;left:-90px;bottom:-30px;opacity:.55;animation-delay:-9s}
+#langit i:nth-child(4){width:300px;right:-100px;bottom:-10px;opacity:.4;animation-delay:-27s}
+#langit b{position:absolute;top:7%;right:9%;width:34px;height:34px;border-radius:50%;box-shadow:-9px 7px 0 0 #dfe7ff;transform:rotate(-12deg);opacity:.8}
+#langit s{position:absolute;top:12%;left:100%;width:80px;height:1.5px;background:linear-gradient(90deg,#fff,#0000);animation:lintas 7s linear infinite}
+@keyframes arak{to{transform:translateX(45px)}}@keyframes lintas{0%{transform:translate(0,0) rotate(-25deg)}18%,100%{transform:translate(-130vw,60vw) rotate(-25deg)}}
+h1 span{display:block;font-size:3.6rem;color:#b8caff}
+#info{display:inline-block;margin:8px 0 0;padding:4px 18px;border:1px solid var(--garis);border-radius:99px;background:#101a45aa;color:#fff;font-size:.875rem}
+#wadah{position:relative;width:230px;margin:24px auto 36px;animation:apungWadah 4.5s ease-in-out infinite alternate}
+@keyframes apungWadah{to{translate:0 -10px}}
+.tutup{position:relative;z-index:2;width:186px;height:46px;margin:0 auto;display:grid;place-items:center;border-radius:40px 40px 10px 10px;background:linear-gradient(90deg,#263a8c,#6f8ae0 40%,#263a8c);border:1px solid #b9caff}
+.tutup svg{width:20px;height:20px}
+#wadah #kapsul{position:relative;z-index:1;width:170px;height:250px;margin:0 auto;padding:0;border-radius:16px 16px 44px 44px;border:1px solid #b9caff99;background:linear-gradient(90deg,#ffffff1f,#ffffff05 25%,#ffffff03 75%,#ffffff17);box-shadow:inset 0 -30px 40px #5c7cff33}
+#wadah #kapsul::after{left:11px;top:18px;width:5px;height:170px;background:#ffffff30;z-index:0}
+#kapsul .bola{width:46px;height:46px;border-width:2px;box-shadow:0 4px 10px #0006;z-index:1}
+.alas{position:relative;z-index:2;width:192px;height:24px;margin:-2px auto 0;border-radius:8px 8px 14px 14px;background:linear-gradient(90deg,#263a8c,#6f8ae0 40%,#263a8c);border:1px solid #b9caff}
+.alas::after{content:"";position:absolute;left:-18px;right:-18px;top:28px;height:14px;border-radius:50%;background:radial-gradient(#8fabff77,#0000 70%)}
+.orbit{position:absolute;z-index:3;left:0;right:0;top:150px;height:70px;border-radius:50%;border:1px solid #cfe0ff40;pointer-events:none;transform:rotate(-12deg)}
+.orbit::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;offset-path:inset(0 round 50%);animation:putari 5s linear infinite}
+@keyframes putari{to{offset-distance:100%}}
+.orbit.dua2{display:none}
+#kapsul .debu{position:absolute;bottom:-6px;width:4px;height:4px;border-radius:50%;background:#dfe7ff;opacity:0;animation:naikDebu 4s linear infinite}
+@keyframes naikDebu{20%{opacity:.8}to{transform:translateY(-240px);opacity:0}}
 /* aksi */
 .aksi{margin-top:16px;padding:16px;border-radius:20px;background:#101a45cc;border:1px solid var(--garis)}.aksi .dua{margin:8px 0 0}
 .aksi button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 0;white-space:nowrap}
 .aksi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 input:focus-visible,textarea:focus-visible{outline:none;border-color:#9db3ff}
 /* halaman daftar & detail */
-.halaman{background:linear-gradient(#0d1850,#050a26 55%);padding:0 0 calc(24px + env(safe-area-inset-bottom));animation:naik .3s}
+.halaman{background:linear-gradient(#0d1850,#050a26 55%);padding:0 0 calc(24px + env(safe-area-inset-bottom));overscroll-behavior:contain}
 .halaman header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#0d1850f2}
 .bulat{width:44px;margin:0;padding:0;border-radius:50%;background:#ffffff1a;font-size:1.3rem}
 .lebar{max-width:520px;margin:auto;padding:0 16px}
@@ -94,6 +111,7 @@ h3{font-size:1rem;margin:22px 0 0}
 .baris2{display:flex;gap:8px}.baris2 input{margin:0;min-width:0}.baris2 button{width:auto;margin:0}
 #membalas{display:flex;justify-content:space-between;align-items:center;color:var(--redup);font-size:.85rem}
 </style></head><body>
+<div id="langit" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><s></s></div>
 <main>
 <h1>Kapsul Harapan<span>2027</span></h1><p id="info">Titip harapanmu, buka di tahun baru.</p>
 <div id="wadah"><i class="orbit"></i><i class="orbit dua2"></i>
