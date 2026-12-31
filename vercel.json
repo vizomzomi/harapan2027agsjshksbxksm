@@ -1,1 +1,4 @@
-{ "functions": { "api/index.js": { "maxDuration": 30 } } }
+{
+  "functions": { "api/index.js": { "maxDuration": 30 } },
+  "rewrites": [{ "source": "/:kode([A-Za-z0-9_-]{16})", "destination": "/index.html" }]
+}
