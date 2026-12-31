@@ -24,9 +24,8 @@ const users = () => {
 };
 const hmac = (v) =>
   crypto.createHmac('sha256', process.env.SESSION_SECRET).update(v).digest('base64url');
-// tanda khusus tautan bagikan: tanpa ini harapan privat tidak bisa dibuka orang lain
+
 const kodeBagi = (id) => hmac('bagi:' + id).slice(0, 16);
-// cari pemilik kode; tautan lama (<id>.<tanda>) tetap berlaku
 const pemilik = (k, semua) => {
   if (k.includes('.')) {
     const id = k.split('.')[0];
@@ -132,7 +131,7 @@ module.exports = async (req, res) => {
       d.balasan = await balas(d.nama, harapan);
       await ref.update({ harapan, balasan: d.balasan, dikirim: Date.now() });
     }
-    // harapan hanya tampil ke orang lain kalau pemiliknya memilih publikasi
+    
     if (req.method === 'POST' && aksi === 'publikasi') {
       if (!d.harapan) throw gagal('Kirim harapanmu dulu');
       const tampil = b.tampil === true;
@@ -183,9 +182,14 @@ module.exports = async (req, res) => {
       }
       if (req.method === 'POST' && aksi === 'hapus') {
         const c = Object.hasOwn(ada, b.cid) && ada[b.cid];
-        if (!c || (c.uid !== id && w !== id)) throw gagal('Tidak bisa menghapus', 403);
+        if (!c || c.uid !== id) throw gagal('Tidak bisa menghapus', 403);
         const buang = { [b.cid]: null };
-        for (const [k, v] of Object.entries(ada)) if (v.balasKe === b.cid) buang[k] = null;
+        for (const [k, v] of Object.entries(ada)) {
+          if (v.balasKe !== b.cid) continue;
+          
+          if (v.uid === id) buang[k] = null;
+          else buang[k + '/balasKe'] = null;
+        }
         await utas.update(buang);
       }
       ada = (await utas.get()).val() || {};
@@ -197,11 +201,11 @@ module.exports = async (req, res) => {
           balasKe: c.balasKe || null,
           nama: semua[c.uid]?.nama || 'Anonim',
           foto: semua[c.uid]?.foto || '',
-          bisaHapus: c.uid === id || w === id,
+          bisaHapus: c.uid === id,
         })),
       });
     }
-    // hanya foto pengirim lain (tanpa nama/harapan) untuk bola di kapsul
+    
     const bola = Object.entries((await users().get()).val() || {})
       .filter(([k, v]) => k !== id && v.harapan)
       .sort((x, y) => y[1].dikirim - x[1].dikirim)
