@@ -12,11 +12,11 @@ const $=id=>document.getElementById(id);let x=$('c').getContext('2d');const bg=n
 function tulis(t,px,py,font,warna=WARNA.putih,align='center',spasi=0){x.font=font;x.fillStyle=warna;x.textAlign=align;x.textBaseline='middle';x.letterSpacing=spasi+'px';x.fillText(t,px+(align=='center'?spasi/2:0),py);x.letterSpacing='0px'}
 function kotak(px,py,w,h,r,isi,tepi){x.beginPath();x.roundRect(px,py,w,h,r);x.fillStyle=isi;x.fill();x.lineWidth=2;x.strokeStyle=tepi;x.stroke()}
 function pecah(t,w){const out=[];for(const p of t.split('\n')){let b='';for(let k of p.split(' ')){while(x.measureText(k).width>w){let i=k.length;while(x.measureText(k.slice(0,i)).width>w)i--;if(b){out.push(b);b=''}out.push(k.slice(0,i));k=k.slice(i)}const c=b?b+' '+k:k;if(x.measureText(c).width>w){out.push(b);b=k}else b=c}out.push(b)}return out}
-function isiKotak(t,atas){if(!t.trim())return;let s=44,l;do{x.font=`italic 600 ${s}px Lora,serif`;l=pecah(t.trim(),820);s-=2}while(l.length*(s+2)*1.45>240&&s>14);s+=2;const tg=s*1.45;l.forEach((b,i)=>tulis(b,540,atas+176-(l.length-1)*tg/2+i*tg,`italic 600 ${s}px Lora,serif`))}
+function isiKotak(t,atas){if(!t.trim())return;let s=44,l;do{x.font=`italic 600 ${s}px Lora,serif`;l=pecah(t.trim(),820);s-=2}while(l.length*(s+2)*1.45>200&&s>14);s+=2;const tg=s*1.45;l.forEach((b,i)=>tulis(b,540,atas+204-(l.length-1)*tg/2+i*tg,`italic 600 ${s}px Lora,serif`))}
 function bagian(judul,atas,isi){x.shadowColor='#0007';x.shadowBlur=40;x.shadowOffsetY=18;kotak(84,atas,912,320,28,'#0a103ab3','#c9d4ff3d');x.shadowColor='transparent';
-for(const [a,b] of [[190,290],[890,790]]){const g=x.createLinearGradient(a,0,b,0);g.addColorStop(0,'#8fa8ff00');g.addColorStop(1,'#8fa8ff');x.fillStyle=g;x.fillRect(Math.min(a,b),atas-2,100,2)}
-const g=x.createLinearGradient(0,atas-34,0,atas+32);g.addColorStop(0,WARNA.biru);g.addColorStop(1,WARNA.biruTua);kotak(310,atas-34,460,66,33,g,WARNA.garis);
-tulis(judul,540,atas,'700 30px Inter,sans-serif');isiKotak(isi,atas)}
+for(const [a,b] of [[120,290],[960,790]]){const g=x.createLinearGradient(a,0,b,0);g.addColorStop(0,'#8fa8ff00');g.addColorStop(1,'#8fa8ff');x.fillStyle=g;x.fillRect(Math.min(a,b),atas+55,170,2)}
+const g=x.createLinearGradient(0,atas+23,0,atas+89);g.addColorStop(0,WARNA.biru);g.addColorStop(1,WARNA.biruTua);kotak(310,atas+23,460,66,33,g,WARNA.garis);
+tulis(judul,540,atas+56,'700 30px Inter,sans-serif');isiKotak(isi,atas)}
 const ISI=[()=>{tulis('SERTIFIKAT',540,253,'italic 800 58px Inter,sans-serif',WARNA.putih,'center',16);
 x.shadowColor='#0008';x.shadowBlur=24;x.shadowOffsetY=8;tulis('HARAPAN',533,392,'italic 900 180px Inter,sans-serif',WARNA.putih,'center',-6);x.shadowColor='transparent';x.shadowOffsetY=0;
 },()=>{kotak(355,500,370,68,34,'#0a103a66','#7f9cf5');tulis('TAHUN BARU '+TEKS.tahun,540,536,'italic 700 32px Inter,sans-serif');

@@ -12,7 +12,7 @@ function getar() {
   navigator.vibrate?.([80, 40, 80]);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // badan kapsul: membal lalu goyang makin pelan
-  el('wadah').animate([
+  el('kapsul').animate([
     { transform: 'none' }, { transform: 'scale(1.06,.93)' }, { transform: 'scale(.96,1.05) rotate(-6deg)' },
     { transform: 'rotate(5deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(1.5deg)' }, { transform: 'none' }
   ], { duration: 900, easing: 'ease-out' });
@@ -49,6 +49,7 @@ async function render(d) {
   el('hasil').hidden = !(buka && saya.harapan);
   el('info').textContent = saya.harapan && !buka ? 'Harapanmu tersimpan. Dibuka 1 Januari 2027 pukul 00.00 WIB.' : 'Halo, ' + saya.nama + '!';
   el('kapsul').querySelectorAll('.bola').forEach(b => b.remove());
+  el('plakat').textContent = 'KAPSUL ' + saya.nama.slice(0, 14).toUpperCase();
   if (saya.harapan) bola(saya.foto, 0);
   if (buka) {
     await ambilSemua().catch(() => {});
