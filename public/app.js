@@ -164,22 +164,35 @@
       return c;
     });
     const asal = w.getBoundingClientRect();
-    const lontar = [...k.querySelectorAll('.bola')].map((b, i, semuaBola) => {
+    // urutan dikocok + putaran awal acak: acak tiap dibuka, tapi tetap tersebar merata
+    const putaranAwal = Math.random() * 6.283;
+    const acak = [...k.querySelectorAll('.bola')]
+      .map((b) => [Math.random(), b])
+      .sort((x, y) => x[0] - y[0])
+      .map((x) => x[1]);
+    const lontar = acak.map((b, i) => {
       const r = b.getBoundingClientRect(),
         gaya = getComputedStyle(b),
         o = document.createElement('i'),
-        sudut = (i / semuaBola.length) * 6.283 - 1.57,
-        dx = Math.cos(sudut) * (110 + (i % 3) * 30),
-        dy = Math.sin(sudut) * (130 + (i % 3) * 30);
+        sudut = putaranAwal + ((i + Math.random() * 0.6 - 0.3) / acak.length) * 6.283,
+        jauh = 100 + Math.random() * 80,
+        dx = Math.cos(sudut) * jauh,
+        dy = Math.sin(sudut) * jauh * 1.2,
+        putar = (Math.random() - 0.5) * 540;
       o.style.cssText = `position:absolute;z-index:7;pointer-events:none;left:${r.left - asal.left}px;top:${r.top - asal.top}px;width:${r.width}px;height:${r.height}px;border-radius:50%;background:${gaya.backgroundImage} center/cover;box-shadow:${gaya.boxShadow}`;
       w.append(o);
       o.animate(
         [
           { transform: 'none', opacity: 1 },
-          { transform: `translate(${dx}px,${dy}px) scale(1.5) rotate(${dx}deg)`, opacity: 1, offset: 0.6 },
-          { transform: `translate(${dx * 1.3}px,${dy + 120}px) scale(1) rotate(${dx * 2}deg)`, opacity: 0 },
+          { transform: `translate(${dx}px,${dy}px) scale(${1.3 + Math.random() * 0.3}) rotate(${putar / 2}deg)`, opacity: 1, offset: 0.6 },
+          { transform: `translate(${dx * 1.3}px,${dy + 120}px) scale(1) rotate(${putar}deg)`, opacity: 0 },
         ],
-        { duration: 1200, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' },
+        {
+          duration: 950 + Math.random() * 150,
+          delay: Math.random() * 150,
+          easing: 'cubic-bezier(.2,.7,.4,1)',
+          fill: 'forwards',
+        },
       );
       return o;
     });
