@@ -61,7 +61,8 @@
             translate: x * arah + 'px ' + y + 'px',
             rotate: r * arah + 'deg',
           })),
-          { duration: 1500, delay: i * 45, easing: 'ease-in-out' },
+          // 'add': pantulan ditambahkan ke posisi melayang, bukan menimpanya
+          { duration: 1500, delay: i * 45, easing: 'ease-in-out', composite: 'add' },
         );
       });
   }
