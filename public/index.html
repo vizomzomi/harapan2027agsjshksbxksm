@@ -537,6 +537,7 @@
         font-size: 0.875rem;
       }
       #wadah {
+        isolation: isolate;
         position: relative;
         width: 184px;
         margin: 28px auto 36px;
@@ -796,8 +797,64 @@
         }
       }
       #jadwal {
+        max-width: 320px;
         margin: -8px auto 20px;
-        font-size: 0.938rem;
+        padding: 14px;
+        border: 1px solid var(--garis);
+        border-radius: 20px;
+        background: #101a45cc;
+        box-shadow: 0 0 24px #3fb8ff2e;
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+      }
+      #jadwal small {
+        color: var(--redup);
+      }
+      .titik {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #7ee6ff;
+        animation: denyut 1s ease-out infinite;
+      }
+      @keyframes denyut {
+        from {
+          box-shadow: 0 0 0 0 #7ee6ffaa;
+        }
+        to {
+          box-shadow: 0 0 0 8px #7ee6ff00;
+        }
+      }
+      #jam {
+        display: block;
+        font-size: 2rem;
+        font-weight: 800;
+        text-shadow: 0 0 14px #4fd8ff88;
+      }
+      #hitung {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-top: 8px;
+      }
+      #hitung[hidden] {
+        display: none;
+      }
+      #hitung span {
+        overflow: hidden;
+        padding: 6px 0;
+        border-radius: 12px;
+        background: #080e33;
+        color: var(--redup);
+        font-size: 0.75rem;
+      }
+      #hitung b {
+        display: block;
+        font-size: 1.35rem;
+      }
+      #kapan {
+        margin: 10px 0 0;
       }
       #jadwal b {
         color: #ffe27a;
@@ -1065,7 +1122,14 @@
           </text>
         </svg>
       </div>
-      <p id="jadwal"></p>
+      <div id="jadwal">
+        <small><span class="titik" aria-hidden="true"></span> Jam sekarang</small>
+        <time id="jam">--:--:--</time>
+        <div id="hitung" role="timer" aria-label="Hitung mundur waktu buka" hidden>
+          <span><b>0</b>hari</span><span><b>00</b>jam</span><span><b>00</b>menit</span><span><b>00</b>detik</span>
+        </div>
+        <p id="kapan"></p>
+      </div>
       <section id="tulis" hidden>
         <label for="harapan">Harapanmu (maks. 220 karakter, sekali kirim)</label
         ><textarea id="harapan" rows="4" maxlength="220"></textarea

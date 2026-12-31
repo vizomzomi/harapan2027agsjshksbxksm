@@ -222,6 +222,33 @@
   }
   let pengingat,
     cobaLagi = 0;
+  let bukaPada;
+  const gerak = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function detak() {
+    el('jam').textContent = new Date().toLocaleTimeString('en-GB');
+    if (!bukaPada) return;
+    const s = Math.max(0, Math.ceil((bukaPada - Date.now()) / 1000));
+    const angka = [s / 86400, (s / 3600) % 24, (s / 60) % 60, s % 60].map((n, i) =>
+      String(Math.floor(n)).padStart(i ? 2 : 1, '0'),
+    );
+    el('hitung').hidden = !s;
+    el('hitung')
+      .querySelectorAll('b')
+      .forEach((b, i) => {
+        if (b.textContent === angka[i]) return;
+        b.textContent = angka[i];
+        if (gerak)
+          b.animate(
+            [
+              { transform: 'translateY(-100%)', opacity: 0 },
+              { transform: 'none', opacity: 1 },
+            ],
+            { duration: 350, easing: 'ease-out' },
+          );
+      });
+  }
+  detak();
+  setInterval(detak, 1000);
   function aturJadwal(waktu) {
     clearInterval(pengingat);
     const target = new Date(waktu);
@@ -231,7 +258,9 @@
       month: 'long',
       year: 'numeric',
     });
-    el('jadwal').replaceChildren(
+    bukaPada = target;
+    detak();
+    el('kapan').replaceChildren(
       'Terbuka jam ',
       buat('b', '', jam),
       buat('br'),

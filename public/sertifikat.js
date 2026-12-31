@@ -119,30 +119,28 @@
     () => {
       x.shadowColor = '#060b22';
       x.shadowBlur = 14;
-      tulis('Diberikan kepada', 540, 612, '600 27px Inter,sans-serif');
-      let s = 54;
+      tulis('Diberikan kepada', 540, 595, '600 27px Inter,sans-serif');
+      let s = 40;
       const n = TEKS.nama,
         f = TEKS.img;
       do {
         x.font = `italic 700 ${s}px Lora,serif`;
         s -= 2;
-      } while (x.measureText(n).width > 720 && s > 20);
-      const w = x.measureText(n).width,
-        kiri = 540 - (w + (f ? 126 : 0)) / 2;
+      } while (x.measureText(n).width > 820 && s > 18);
       if (f) {
         x.save();
         x.beginPath();
-        x.arc(kiri + 52, 690, 52, 0, 6.3);
+        x.arc(540, 662, 42, 0, 6.3);
         x.clip();
-        x.drawImage(f, kiri, 638, 104, 104);
+        x.drawImage(f, 498, 620, 84, 84);
         x.restore();
         x.beginPath();
-        x.arc(kiri + 52, 690, 53, 0, 6.3);
+        x.arc(540, 662, 43, 0, 6.3);
         x.lineWidth = 4;
         x.strokeStyle = WARNA.garis;
         x.stroke();
       }
-      tulis(n, kiri + (f ? 126 : 0), 694, x.font, WARNA.putih, 'left');
+      tulis(n, 540, f ? 742 : 680, x.font);
       x.shadowColor = 'transparent';
     },
     () => {
