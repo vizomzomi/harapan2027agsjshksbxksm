@@ -148,8 +148,7 @@
       ['polygon(' + tepi + ',-20% 120%,120% 120%)', 1],
     ].map(([potong, arah]) => {
       const c = k.cloneNode(true);
-      c.querySelectorAll('.debu, #retak').forEach((x) => x.remove());
-      c.querySelectorAll('.bola').forEach((x) => (x.style.animation = 'none'));
+      c.querySelectorAll('.debu, #retak, .bola').forEach((x) => x.remove());
       c.style.cssText = 'position:absolute;left:0;top:0;z-index:5;clip-path:' + potong;
       w.append(c);
       c.animate(
@@ -164,8 +163,28 @@
       );
       return c;
     });
+    const asal = w.getBoundingClientRect();
+    const lontar = [...k.querySelectorAll('.bola')].map((b, i, semuaBola) => {
+      const r = b.getBoundingClientRect(),
+        gaya = getComputedStyle(b),
+        o = document.createElement('i'),
+        sudut = (i / semuaBola.length) * 6.283 - 1.57,
+        dx = Math.cos(sudut) * (110 + (i % 3) * 30),
+        dy = Math.sin(sudut) * (130 + (i % 3) * 30);
+      o.style.cssText = `position:absolute;z-index:7;pointer-events:none;left:${r.left - asal.left}px;top:${r.top - asal.top}px;width:${r.width}px;height:${r.height}px;border-radius:50%;background:${gaya.backgroundImage} center/cover;box-shadow:${gaya.boxShadow}`;
+      w.append(o);
+      o.animate(
+        [
+          { transform: 'none', opacity: 1 },
+          { transform: `translate(${dx}px,${dy}px) scale(1.5) rotate(${dx}deg)`, opacity: 1, offset: 0.6 },
+          { transform: `translate(${dx * 1.3}px,${dy + 120}px) scale(1) rotate(${dx * 2}deg)`, opacity: 0 },
+        ],
+        { duration: 1200, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' },
+      );
+      return o;
+    });
     k.style.visibility = 'hidden';
-    const sisa = [...belah];
+    const sisa = [...belah, ...lontar];
     for (let i = 0; i < 34; i++) {
       const s = document.createElement('i'),
         sudut = Math.random() * 6.283,
@@ -290,11 +309,7 @@
     if (buka) {
       await ambilSemua().catch(() => {});
     }
-    if (buka)
-      semua
-        .filter((o) => o.id !== saya.id)
-        .slice(0, TEMPAT.length - 1)
-        .forEach((o, i) => bola(o.foto, i + 1));
+    (d.bola || []).slice(0, TEMPAT.length - 1).forEach((foto, i) => bola(foto, i + 1));
     if (buka && saya.harapan) await bukaKapsul();
     aturJadwal(d.waktu);
   }
