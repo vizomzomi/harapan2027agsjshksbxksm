@@ -122,6 +122,13 @@ module.exports = async (req, res) => {
       d.balasan = await balas(d.nama, harapan);
       await ref.update({ harapan, balasan: d.balasan, dikirim: Date.now() });
     }
+    // harapan hanya tampil ke orang lain kalau pemiliknya memilih publikasi
+    if (req.method === 'POST' && aksi === 'publikasi') {
+      if (!d.harapan) throw gagal('Kirim harapanmu dulu');
+      const tampil = b.tampil === true;
+      await ref.update({ tampil });
+      return res.json({ tampil });
+    }
     if (['daftarharapan', 'komentar', 'hapus'].includes(aksi)) {
       if (!buka) throw gagal('Baru dibuka tahun 2027', 403);
       const kom = getDatabase().ref('harapan2027_komentar');
@@ -129,14 +136,14 @@ module.exports = async (req, res) => {
       if (aksi === 'daftarharapan') {
         const jumlah = (await kom.get()).val() || {};
         const list = Object.entries(semua)
-          .filter(([, v]) => v.harapan)
+          .filter(([, v]) => v.harapan && v.tampil === true)
           .sort((x, y) => y[1].dikirim - x[1].dikirim)
           .slice(0, 300)
           .map(([k, v]) => ({ ...publik(k, v), n: Object.keys(jumlah[k] || {}).length }));
         return res.json({ list });
       }
       const w = String((req.method === 'POST' ? b.id : req.query.id) || '');
-      if (!/^[a-f0-9]{24}$/.test(w) || !semua[w]?.harapan)
+      if (!/^[a-f0-9]{24}$/.test(w) || !semua[w]?.harapan || (w !== id && semua[w].tampil !== true))
         throw gagal('Harapan tidak ditemukan', 404);
       const utas = kom.child(w);
       let ada = (await utas.get()).val() || {};
@@ -179,7 +186,7 @@ module.exports = async (req, res) => {
       bola,
       buka,
       waktu: WAKTU,
-      saya: { ...publik(id, d), balasan: buka ? d.balasan : undefined },
+      saya: { ...publik(id, d), balasan: buka ? d.balasan : undefined, tampil: d.tampil === true },
     });
   } catch (e) {
     if (!e.kode) console.error(e);
