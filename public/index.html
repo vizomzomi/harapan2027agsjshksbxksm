@@ -1,0 +1,91 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kapsul Harapan 2027 · Danzclean</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,700;1,800;1,900&family=Lora:ital,wght@0,400;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070d2a;--kartu:#101a45;--teks:#f4f1ea;--redup:#b4c3ff;--biru:#3562e8;--garis:#9db3ff55}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(circle at 50% 20%,#1b2c74,var(--bg) 65%) fixed;color:var(--teks);font:16px/1.5 Inter,sans-serif;min-height:100dvh}
+main{max-width:480px;margin:auto;padding:24px 16px calc(32px + env(safe-area-inset-bottom));text-align:center}
+h1{font:italic 900 2.2rem/1.1 Inter,sans-serif;margin:0}p{color:var(--redup)}
+input,textarea,button{font:inherit;border-radius:14px;border:1px solid var(--garis);padding:12px 16px;width:100%;color:var(--teks);background:#0a103a;margin-top:8px}
+button{background:var(--biru);font-weight:700;cursor:pointer;min-height:48px;transition:transform .15s}button:active{transform:scale(.97)}button:disabled{opacity:.5}
+button.tipis{background:transparent}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+label{display:block;text-align:left;margin-top:12px;font-size:.9rem}
+#kapsul{position:relative;width:190px;height:320px;margin:36px auto 28px;border-radius:95px;border:2px solid #cdd9ff88;background:linear-gradient(100deg,#ffffff30,#ffffff05 30%,#ffffff02 70%,#ffffff22);box-shadow:inset 0 0 40px #6f9bff55,0 0 50px #3562e866;overflow:hidden;padding:0;display:block}
+#kapsul::after{content:"";position:absolute;left:18px;top:45px;width:14px;height:200px;border-radius:9px;background:#ffffff40}
+.getar{animation:getar .6s}@keyframes getar{20%,60%{transform:translateX(-9px) rotate(-4deg)}40%,80%{transform:translateX(9px) rotate(4deg)}}
+.bola{position:absolute;width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 0 14px #9db3ff;animation:jatuh 1.4s cubic-bezier(.3,1.4,.5,1) backwards,apung 3s ease-in-out 1.4s infinite alternate}
+@keyframes jatuh{from{transform:translateY(-330px) rotate(-360deg)}}@keyframes apung{to{transform:translateY(-10px)}}
+.lapis{position:fixed;inset:0;background:#04081ccc;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px 24px;z-index:2}
+.kotak{max-width:440px;margin:auto;background:var(--kartu);border:1px solid var(--garis);border-radius:24px;padding:20px}
+#popup{display:flex;align-items:flex-end;background:#04081c77}#popup .kotak{width:100%}
+canvas{width:100%;border-radius:18px;display:block;margin-top:16px}
+.baris{display:flex;gap:12px;align-items:center;text-align:left}.baris img,.besar{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}
+.besar{width:112px;height:112px;display:block;margin:8px auto}
+.baris span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.teks{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--teks)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* rapi */
+h2{margin:0;font-size:1.35rem}.kecil{margin:4px 0 16px;font-size:.875rem}
+input,textarea{border-radius:12px;background:#080e33;transition:border-color .2s}input:focus,textarea:focus{border-color:#9db3ff}
+button{font-size:.938rem;font-weight:600;min-height:44px;padding:10px 20px;border-radius:12px;border-color:transparent}
+button.tipis{border-color:var(--garis)}
+main>button.tipis,section>button.tipis,.kotak>[data-kembali]{display:block;width:auto;margin:12px auto 0}
+.kotak>[data-kembali]{margin:0 0 8px}
+main>#kapsul{margin:28px auto 24px}
+#kirim,#ok{background:linear-gradient(135deg,#4f7dff,#2f52d0);box-shadow:0 8px 20px #3562e855}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.kotak{border-radius:20px;box-shadow:0 20px 60px #0008;background:#101a45}
+#popup{align-items:center}#popup .kotak{max-width:340px}
+.tab{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#080e33;padding:4px;border-radius:14px}
+.tab button{margin:0;background:transparent;color:var(--redup)}.tab button[aria-pressed=true]{background:var(--biru);color:#fff}
+.pilih{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;cursor:pointer;color:var(--redup)}
+.pilih img,#plus{width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px dashed #9db3ff;display:grid;place-items:center;font-size:1.8rem}
+.pilih input{position:absolute;opacity:0;width:1px;height:1px}.pilih{-webkit-tap-highlight-color:transparent;width:max-content;margin-inline:auto}
+.pilih:has(:focus-visible) :is(img,#plus){border-color:#fff}
+.pilih img{border:3px solid var(--biru)}button,input{-webkit-tap-highlight-color:transparent}
+#galat{color:#ffb4b4;font-size:.875rem;margin:8px 0 0;min-height:1.3em}
+.baris{margin-top:8px;justify-content:flex-start}
+/* animasi login */
+#popup{animation:pudar .3s}#popup .kotak{animation:muncul .55s cubic-bezier(.2,1.3,.4,1)}
+#popup .kotak>*{animation:naik .4s backwards}
+#popup .kotak>:nth-child(3){animation-delay:.08s}#popup .kotak>:nth-child(4){animation-delay:.14s}#popup .kotak>:nth-child(5){animation-delay:.2s}#popup .kotak>:nth-child(6){animation-delay:.26s}#popup .kotak>:nth-child(n+7){animation-delay:.32s}
+.pilih img{animation:muncul .4s}
+@keyframes pudar{from{opacity:0}}@keyframes muncul{from{opacity:0;transform:translateY(40px) scale(.9)}}@keyframes naik{from{opacity:0;transform:translateY(12px)}}
+#kuat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;--w:#ff6b6b}
+#kuat i{height:6px;border-radius:9px;background:linear-gradient(var(--w),var(--w)) left/0 100% no-repeat #080e33;transition:background-size .35s,background-color .35s}
+#kuat i.isi{background-size:100% 100%}#kuat small{grid-column:1/-1;text-align:left;color:var(--w);font-weight:600}
+#kuat[data-n="2"]{--w:#ffb347}#kuat[data-n="3"]{--w:#ffe066}#kuat[data-n="4"]{--w:#5ee89a}
+#krop{z-index:3;background:#000e;display:flex}#krop .kotak{margin:auto;width:100%;background:#000;padding:14px}
+#kc{touch-action:none;cursor:move;margin:0 auto;border-radius:12px;max-width:calc(58dvh * .888)}
+#zoom{padding:0;accent-color:#9db3ff;height:32px;background:none;border:0}
+.tiga{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+</style></head><body>
+<main>
+<h1>Kapsul Harapan<br>2027</h1><p id="info">Titip harapanmu, buka di tahun baru.</p>
+<button id="kapsul" aria-label="Ketuk kapsul"></button>
+<section id="tulis" hidden><label for="harapan">Harapanmu (maks. 220 karakter, sekali kirim)</label><textarea id="harapan" rows="4" maxlength="220"></textarea><button id="kirim">Kirim ke kapsul</button></section>
+<section id="hasil" hidden><canvas id="c" width="1080" height="1920"></canvas><div class="dua"><button id="gambar">Download gambar</button><button id="video" class="tipis">Download video</button></div><button id="lihat" class="tipis">Lihat harapan orang lain</button></section>
+<p id="pesan" role="status"></p>
+<button id="keluar" class="tipis" hidden>Keluar</button>
+</main>
+<div id="popup" class="lapis" role="dialog" aria-modal="true" aria-labelledby="judul" hidden><form class="kotak">
+<h2 id="judul">Buat akun</h2><p class="kecil">Simpan harapanmu di kapsul 2027</p>
+<div class="tab"><button type="button" data-mode="daftar" aria-pressed="true">Daftar</button><button type="button" data-mode="masuk" aria-pressed="false">Masuk</button></div>
+<label id="labelFoto" class="pilih"><img id="pratinjau" alt="" hidden><span id="plus" aria-hidden="true">+</span><small id="teksFoto">Pilih foto profil</small><input id="foto" type="file" accept="image/*"></label>
+<label>Nama<input id="nama" required minlength="2" maxlength="30" autocomplete="username" placeholder="Nama kamu"></label>
+<label>Password<input id="pin" type="password" minlength="6" maxlength="64" required autocomplete="new-password" name="password" placeholder="Minimal 6 karakter"></label>
+<div id="kuat" aria-live="polite" hidden><i></i><i></i><i></i><i></i><small></small></div>
+<p id="galat" role="alert"></p><button id="ok">Daftar</button>
+</form></div>
+<div id="krop" class="lapis" role="dialog" aria-modal="true" aria-label="Sesuaikan foto" hidden><div class="kotak">
+<canvas id="kc" width="640" height="720"></canvas>
+<label for="zoom">Perbesar</label><input id="zoom" type="range" min="1" max="5" step="0.01" value="1">
+<div class="tiga"><button type="button" id="batal" class="tipis">Batal</button><button type="button" id="putar" class="tipis">Putar</button><button type="button" id="pakai">Pakai</button></div>
+</div></div>
+<div id="daftar" class="lapis" hidden><div class="kotak"><button class="tipis" data-kembali>Kembali</button><label for="cari">Cari nama</label><input id="cari" type="search"><div id="isi"></div></div></div>
+<div id="detail" class="lapis" hidden><div class="kotak"><button class="tipis" data-kembali>Kembali</button><img class="besar" id="dFoto" alt=""><h2 id="dNama"></h2><b>Harapan</b><p class="teks" id="dHarapan"></p><b>Balasan</b><p class="teks" id="dBalasan"></p></div></div>
+<script src="sertifikat.js"></script>
+<script src="krop.js"></script>
+<script src="app.js"></script>
+</body></html>
