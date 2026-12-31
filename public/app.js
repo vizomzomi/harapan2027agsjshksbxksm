@@ -581,7 +581,8 @@
       o.tampil ? 'terbit tipis' : 'terbit',
       o.tampil ? 'Sembunyikan harapanku' : 'Publikasikan harapanku',
     );
-    t.onclick = async () => {
+    t.onclick = async (e) => {
+      e.stopPropagation(); // jangan ikut membuka detail
       t.disabled = true;
       try {
         o.tampil = (await api('publikasi', { tampil: !o.tampil })).tampil;
@@ -605,7 +606,8 @@
       .filter((o) => o.nama.toLowerCase().includes(q))
       .sort((x, y) => punya(y) - punya(x))
       .map((o) => {
-        const b = buat('button', pertama ? 'kartu baru' : 'kartu'),
+        // kartu sendiri pakai div karena tombol tidak boleh berada di dalam tombol
+        const b = buat(punya(o) ? 'div' : 'button', pertama ? 'kartu baru' : 'kartu'),
           atas = buat('div', 'orang');
         atas.append(gbr(o.foto), buat('b', '', o.nama));
         if (punya(o)) {
@@ -620,9 +622,9 @@
         b.onclick = () => {
           location.hash = 'h-' + o.id;
         };
-        return punya(o) ? [b, tombolPublik(o)] : b;
-      })
-      .flat();
+        if (punya(o)) b.append(tombolPublik(o));
+        return b;
+      });
     el('isi').replaceChildren(...hasil);
     if (!hasil.length)
       el('isi').replaceChildren(buat('p', '', q ? 'Nama tidak ditemukan.' : 'Belum ada harapan.'));
