@@ -25,7 +25,15 @@ const users = () => {
 const hmac = (v) =>
   crypto.createHmac('sha256', process.env.SESSION_SECRET).update(v).digest('base64url');
 // tanda khusus tautan bagikan: tanpa ini harapan privat tidak bisa dibuka orang lain
-const kunciBagi = (id) => id + '.' + hmac('bagi:' + id);
+const kodeBagi = (id) => hmac('bagi:' + id).slice(0, 16);
+// cari pemilik kode; tautan lama (<id>.<tanda>) tetap berlaku
+const pemilik = (k, semua) => {
+  if (k.includes('.')) {
+    const id = k.split('.')[0];
+    return k === id + '.' + hmac('bagi:' + id) ? id : '';
+  }
+  return (k.length === 16 && Object.keys(semua).find((id) => kodeBagi(id) === k)) || '';
+};
 const hashPin = (pin, salt) => crypto.scryptSync(pin, salt, 32).toString('hex');
 const gagal = (pesan, kode = 400) => Object.assign(new Error(pesan), { kode });
 const publik = (id, d) => ({
@@ -149,11 +157,12 @@ module.exports = async (req, res) => {
         return res.json({ list });
       }
       const k = String((req.method === 'POST' ? b.k : req.query.k) || '');
+      const asalKunci = k ? pemilik(k, semua) : '';
       const w =
         aksi === 'kiriman'
-          ? k.split('.')[0]
+          ? asalKunci
           : String((req.method === 'POST' ? b.id : req.query.id) || '');
-      const diundang = /^[a-f0-9]{24}\./.test(k) && k === kunciBagi(w);
+      const diundang = !!asalKunci && asalKunci === w;
       if (
         !/^[a-f0-9]{24}$/.test(w) ||
         !semua[w]?.harapan ||
@@ -206,7 +215,7 @@ module.exports = async (req, res) => {
         ...publik(id, d),
         balasan: buka ? d.balasan : undefined,
         tampil: d.tampil === true,
-        bagi: d.harapan ? kunciBagi(id) : undefined,
+        bagi: d.harapan ? kodeBagi(id) : undefined,
       },
     });
   } catch (e) {
