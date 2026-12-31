@@ -1,7 +1,19 @@
 const crypto = require('crypto');
 const { initializeApp, getApps, cert } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
-const BUKA = Date.parse('2027-01-01T00:00:00+07:00');
+const BAWAAN = '2027-01-01T00:00:00';
+function bacaWaktu(teks) {
+  const m = /^(\d{1,2})-(\d{1,2})-(\d{4})\s*\|\s*(\d{1,2})[.:](\d{2})$/.exec(
+    String(teks || '').trim(),
+  );
+  if (!m) return null;
+  const [, tgl, bln, thn, jam, menit] = m.map((x) => x.padStart(2, '0'));
+  const iso = `${thn}-${bln}-${tgl}T${jam}:${menit}:00`;
+  return Number.isNaN(Date.parse(iso + 'Z')) ? null : iso;
+}
+const WAKTU = bacaWaktu(process.env.WAKTU_BUKA) || BAWAAN;
+const waktuBuka = (zona) =>
+  Date.parse(WAKTU + 'Z') - Math.min(540, Math.max(420, Number(zona) || 420)) * 60000;
 const users = () => {
   if (!getApps().length)
     initializeApp({
@@ -64,7 +76,7 @@ module.exports = async (req, res) => {
   try {
     const aksi = req.query.a,
       b = req.body || {};
-    const buka = process.env.MODE_TES === 'true' || Date.now() >= BUKA;
+    const buka = Date.now() >= waktuBuka(req.headers['x-zona']);
     if (req.method === 'POST' && (aksi === 'daftar' || aksi === 'masuk')) {
       const nama = String(b.nama || '')
         .trim()
@@ -157,7 +169,11 @@ module.exports = async (req, res) => {
         })),
       });
     }
-    res.json({ buka, saya: { ...publik(id, d), balasan: buka ? d.balasan : undefined } });
+    res.json({
+      buka,
+      waktu: WAKTU,
+      saya: { ...publik(id, d), balasan: buka ? d.balasan : undefined },
+    });
   } catch (e) {
     if (!e.kode) console.error(e);
     res
