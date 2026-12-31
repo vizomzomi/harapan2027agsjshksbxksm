@@ -26,13 +26,13 @@ function getar() {
 }
 for (let i = 0; i < 9; i++) {
   const d = document.createElement('i');
-  d.className = 'debu'; d.style.left = 16 + Math.random() * 130 + 'px'; d.style.animationDelay = -i * .47 + 's';
+  d.className = 'debu'; d.style.left = 8 + Math.random() * 82 + '%'; d.style.animationDelay = -i * .47 + 's';
   el('kapsul').append(d);
 }
 function bola(foto, i) {
   const b = new Image();
   b.src = foto; b.alt = ''; b.className = 'bola';
-  b.style.left = 12 + [1, 0, 2][i % 3] * 48 + 'px';
+  b.style.left = [36, 6, 66][i % 3] + '%';
   b.style.bottom = 14 + Math.floor(i / 3) * 42 + 'px';
   b.style.animationDelay = i * .08 + 's, 1.5s';
   el('kapsul').append(b);
@@ -126,7 +126,36 @@ el('gambar').onclick = () => {
   el('gambar').disabled = true; Sertifikat.putar();
   setTimeout(() => el('c').toBlob(b => { unduh(b, 'harapan-2027.png'); el('gambar').disabled = false; }), 4500);
 };
-el('video').onclick = () => {
+async function rekamHalus() {
+  const fps = 30, total = fps * 9;
+  let cfg;
+  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a']) {
+    const c = { codec, width: 1080, height: 1920, bitrate: 8e6, framerate: fps };
+    if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; }
+  }
+  if (!cfg) return false;
+  const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: 1080, height: 1920 }, fastStart: 'in-memory' });
+  let salah;
+  const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { salah = e; } });
+  enc.configure(cfg);
+  await Sertifikat.rekam(fps, total, async i => {
+    const frame = new VideoFrame(el('c'), { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
+    enc.encode(frame, { keyFrame: i % 60 === 0 }); frame.close();
+    if (salah) throw salah;
+    if (i % 3 === 0) { el('tVideo').textContent = Math.round(i / total * 100) + '%'; await new Promise(r => setTimeout(r)); }
+    while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 10));
+  });
+  await enc.flush(); enc.close(); muxer.finalize();
+  unduh(new Blob([muxer.target.buffer], { type: 'video/mp4' }), 'harapan-2027.mp4');
+  return true;
+}
+el('video').onclick = async () => {
+  if (window.VideoEncoder && window.Mp4Muxer) {
+    el('video').disabled = el('gambar').disabled = true;
+    const beres = await rekamHalus().catch(e => { console.error(e); return false; });
+    el('video').disabled = el('gambar').disabled = false; el('tVideo').textContent = 'Video';
+    if (beres) return;
+  }
   if (!window.MediaRecorder || !el('c').captureStream) return void (el('pesan').textContent = 'Browser ini belum bisa rekam video, coba Chrome.');
   const tipe = ['video/mp4', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
   const r = new MediaRecorder(el('c').captureStream(30), { mimeType: tipe, videoBitsPerSecond: 8e6 }), data = [];
@@ -143,9 +172,14 @@ function buat(tag, kelas, teks) {
   return e;
 }
 function gbr(src) { const i = new Image(); i.src = src; i.alt = ''; i.loading = 'lazy'; return i; }
+let tanda;
 function tampilDaftar() {
   const q = el('cari').value.toLowerCase();
-  const hasil = semua.filter(o => o.nama.toLowerCase().includes(q)).map(o => {
+  const cocok = semua.filter(o => o.nama.toLowerCase().includes(q));
+  const baru = JSON.stringify([q, cocok.map(o => [o.id, o.n])]);
+  if (baru === tanda && el('isi').querySelector('.kartu')) return;
+  tanda = baru;
+  const hasil = cocok.map(o => {
     const b = buat('button', 'kartu'), atas = buat('div', 'orang');
     atas.append(gbr(o.foto), buat('b', '', o.nama));
     b.append(atas, buat('span', 'cuplik', o.harapan), buat('small', '', (o.n || 0) + ' komentar · Lihat selengkapnya'));
