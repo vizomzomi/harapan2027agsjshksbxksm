@@ -1068,3 +1068,40 @@ html,
 body {
   touch-action: pan-x pan-y;
 }
+
+/* kaki kartu: jumlah komentar di kiri, tombol publikasi di kanan */
+.kaki {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kartu.saya .kaki {
+  border-top: 1px solid #ffffff1a;
+  padding-top: 12px;
+}
+.kaki button.terbit {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 99px;
+  font-size: 0.875rem;
+  background: #ffe27a;
+  color: #17205a;
+}
+.kaki button.terbit.aktif {
+  background: transparent;
+  color: var(--teks);
+  border-color: var(--garis);
+}
+.kartu.saya .tanda {
+  background: #ffe27a1f;
+  color: #ffe27a;
+}
+.galat-publik {
+  color: #ffb4b4;
+  font-size: 0.8rem;
+  margin: 8px 0 0;
+  text-align: right;
+}

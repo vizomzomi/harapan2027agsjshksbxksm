@@ -5,7 +5,8 @@
     buka,
     mode = 'daftar',
     fotoJadi,
-    semua = [];
+    semua = [],
+    selisih = 0;
 
   async function api(a, body) {
     const r = await fetch('/api?a=' + a, {
@@ -17,6 +18,9 @@
       },
       body: body && JSON.stringify(body),
     });
+    // selisih jam HP dengan jam server, supaya kapsul tidak pecah terlalu cepat/lambat
+    const jamServer = Date.parse(r.headers.get('date'));
+    if (jamServer) selisih = jamServer - Date.now();
     const d = await r.json().catch(() => ({ pesan: 'Server tidak merespons' }));
     if (!r.ok) throw Object.assign(new Error(d.pesan), { status: r.status });
     return d;
@@ -92,8 +96,14 @@
     b.style.setProperty('--x', (i % 2 ? -1 : 1) * (2 + (i % 3)) + 'px');
     el('kapsul').append(b);
   }
+  // status publikasi yang sedang dikirim, dan penanda agar data lama tidak menimpa yang baru
+  let proses = false,
+    versi = 0,
+    galatPublik = '';
   async function ambilSemua() {
-    semua = (await api('daftarharapan')).list;
+    const v = versi;
+    const { list } = await api('daftarharapan');
+    if (v === versi && !proses) semua = list;
   }
   const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
   let terbuka = false,
@@ -110,12 +120,12 @@
     });
   }
 
-  async function pecah() {
+  async function pecah(tunda = 1800) {
     const w = el('wadah'),
       k = el('kapsul');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el('info').textContent = 'Kapsulmu sedang dibuka…';
-    await jeda(1800);
+    await jeda(tunda);
     w.scrollIntoView({ behavior: 'smooth', block: 'center' });
     k.style.pointerEvents = 'none';
     const goyang = [];
@@ -237,11 +247,33 @@
     await jeda(1250);
     sisa.forEach((x) => x.remove());
   }
-  async function bukaKapsul() {
+  // minta balasan ke server, diulang terus sampai jaringan berhasil
+  async function ambilBalasan() {
+    for (;;) {
+      try {
+        const d = await Promise.race([
+          api('saya'),
+          jeda(10000).then(() => Promise.reject(new Error('Jaringan lambat'))),
+        ]);
+        if (d.buka) return d;
+      } catch (e) {
+        if (e.status === 401) location.reload();
+        console.error(e);
+      }
+      await jeda(2000);
+    }
+  }
+  // data: janji balasan dari server; kalau ada, kapsul pecah dulu tanpa menunggunya
+  async function bukaKapsul(data) {
     if (terbuka) return tampilHasil();
     if (memecah) return;
     memecah = true;
-    await pecah().catch((e) => console.error(e));
+    await pecah(data ? 0 : 1800).catch((e) => console.error(e));
+    if (data) {
+      el('info').textContent = 'Kapsul terbuka! Mengambil balasanmu…';
+      ({ saya, buka } = await data);
+      ambilSemua().catch(() => {});
+    }
     terbuka = true;
     await tampilHasil();
     el('hasil').animate(
@@ -260,7 +292,7 @@
   function detak() {
     el('jam').textContent = new Date().toLocaleTimeString('en-GB');
     if (!bukaPada) return;
-    const s = Math.max(0, Math.ceil((bukaPada - Date.now()) / 1000));
+    const s = Math.max(0, Math.ceil((bukaPada - Date.now() - selisih) / 1000));
     const angka = [s / 86400, (s / 3600) % 24, (s / 60) % 60, s % 60].map((n, i) =>
       String(Math.floor(n)).padStart(i ? 2 : 1, '0'),
     );
@@ -303,10 +335,16 @@
     pengingat = buka
       ? null
       : setInterval(() => {
-          if (Date.now() < target || Date.now() < cobaLagi) return;
+          const kini = Date.now() + selisih;
+          if (kini < target || Date.now() < cobaLagi) return;
+          if (saya.harapan) {
+            clearInterval(pengingat);
+            bukaKapsul(ambilBalasan());
+            return;
+          }
           cobaLagi = Date.now() + 5000;
           muat();
-        }, 1000);
+        }, 250);
   }
   async function render(d) {
     ({ saya, buka } = d);
@@ -321,9 +359,7 @@
       .querySelectorAll('.bola')
       .forEach((b) => b.remove());
     if (saya.harapan) bola(saya.foto, 0, true);
-    if (buka) {
-      await ambilSemua().catch(() => {});
-    }
+    if (buka) ambilSemua().catch(() => {}); // tidak ditunggu, biar kapsul tidak tertahan
     (d.bola || []).slice(0, TEMPAT.length - 1).forEach((foto, i) => bola(foto, i + 1));
     if (buka && saya.harapan) await bukaKapsul();
     aturJadwal(d.waktu);
@@ -575,29 +611,50 @@
     return i;
   }
   let tergambar;
+  async function ubahPublik(id) {
+    // ambil data terbaru dari daftar, bukan objek lama yang menempel di tombol
+    const item = () => semua.find((x) => x.id === id);
+    if (proses || !item()) return;
+    const lama = item().tampil;
+    proses = true;
+    versi++;
+    galatPublik = '';
+    item().tampil = !lama;
+    tampilDaftar(); // langsung berubah, tanpa menunggu server
+    try {
+      const { tampil } = await api('publikasi', { tampil: !lama });
+      if (item()) item().tampil = tampil;
+    } catch (e) {
+      if (item()) item().tampil = lama;
+      galatPublik = e.message || 'Gagal, coba lagi';
+    }
+    proses = false;
+    versi++;
+    tampilDaftar();
+  }
   function tombolPublik(o) {
     const t = buat(
       'button',
-      o.tampil ? 'terbit tipis' : 'terbit',
-      o.tampil ? 'Sembunyikan harapanku' : 'Publikasikan harapanku',
+      o.tampil ? 'terbit aktif' : 'terbit',
+      proses ? 'Menyimpan…' : o.tampil ? 'Sembunyikan' : 'Publikasikan',
     );
-    t.onclick = async (e) => {
+    t.type = 'button';
+    t.disabled = proses;
+    t.onclick = (e) => {
       e.stopPropagation(); // jangan ikut membuka detail
-      t.disabled = true;
-      try {
-        o.tampil = (await api('publikasi', { tampil: !o.tampil })).tampil;
-        tampilDaftar();
-      } catch (e) {
-        t.textContent = e.message;
-        t.disabled = false;
-      }
+      ubahPublik(o.id);
     };
     return t;
   }
   function tampilDaftar() {
     const q = el('cari').value.toLowerCase();
 
-    const tanda = JSON.stringify([q, semua.map((o) => [o.id, o.n, o.harapan, o.tampil])]);
+    const tanda = JSON.stringify([
+      q,
+      proses,
+      galatPublik,
+      semua.map((o) => [o.id, o.n, o.harapan, o.tampil]),
+    ]);
     if (tanda === tergambar) return;
     const pertama = tergambar === undefined;
     tergambar = tanda;
@@ -612,17 +669,18 @@
         atas.append(gbr(o.foto), buat('b', '', o.nama));
         if (punya(o)) {
           b.classList.add('saya');
-          atas.append(buat('span', 'tanda', o.tampil ? 'Harapanmu · Publik' : 'Harapanmu · Privat'));
+          atas.append(buat('span', 'tanda', o.tampil ? 'Publik' : 'Privat'));
         }
-        b.append(
-          atas,
-          buat('span', 'cuplik', o.harapan),
-          buat('small', '', (o.n || 0) + ' komentar · Lihat selengkapnya'),
-        );
+        const kaki = buat('div', 'kaki');
+        kaki.append(buat('small', '', (o.n || 0) + ' komentar'));
+        b.append(atas, buat('span', 'cuplik', o.harapan), kaki);
         b.onclick = () => {
           location.hash = 'h-' + o.id;
         };
-        if (punya(o)) b.append(tombolPublik(o));
+        if (punya(o)) {
+          kaki.append(tombolPublik(o));
+          if (galatPublik) b.append(buat('p', 'galat-publik', galatPublik));
+        }
         return b;
       });
     el('isi').replaceChildren(...hasil);
@@ -754,6 +812,19 @@
     location.hash = 'semua';
   };
   el('cari').oninput = tampilDaftar;
+  // daftar diperbarui sendiri selama halamannya terbuka
+  let memuatDaftar = false;
+  setInterval(async () => {
+    if (el('daftar').hidden || document.hidden || memuatDaftar || proses) return;
+    memuatDaftar = true;
+    try {
+      await ambilSemua();
+      tampilDaftar();
+    } catch (e) {
+      console.error(e);
+    }
+    memuatDaftar = false;
+  }, 8000);
   document.querySelectorAll('[data-kembali]').forEach((b) => (b.onclick = () => history.back()));
   onhashchange = rute;
   history.replaceState(null, '', location.pathname);
