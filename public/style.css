@@ -882,9 +882,10 @@ textarea:focus-visible {
 }
 
 .halaman {
+  box-shadow: 0 0 0 100vmax #050a26;
   z-index: 10;
   background: linear-gradient(#0d1850, #050a26 55%);
-  padding: 0 0 calc(24px + env(safe-area-inset-bottom));
+  padding: 0;
   overscroll-behavior: contain;
 }
 .halaman header {
@@ -1038,9 +1039,10 @@ h3 {
 #fKomen {
   position: sticky;
   bottom: 0;
-  margin-top: 16px;
-  padding: 6px 0 10px;
+  margin: 16px -16px 0;
+  padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
   background: #050a26;
+  box-shadow: 0 60px 0 #050a26;
 }
 .baris2 {
   display: flex;
@@ -1120,4 +1122,8 @@ body {
   font-size: 0.875rem;
   background: transparent;
   border-color: var(--garis);
+}
+
+#daftar {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
 }
