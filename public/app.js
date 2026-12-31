@@ -7,12 +7,14 @@
     fotoJadi,
     semua = [],
     selisih = 0;
-  // tautan kiriman teman: ?b=<id>.<tanda>
-  const bagi = new URLSearchParams(location.search).get('b') || '';
-  const bagiId = bagi.split('.')[0];
+  // tautan kiriman teman: /<kode> (tautan lama ?b= tetap bisa)
+  const bagi =
+    new URLSearchParams(location.search).get('b') ||
+    (/^\/([\w-]{16})\/?$/.exec(location.pathname) || [])[1] ||
+    '';
   let kiriman,
     kirimanDibuka = false;
-  const kunciUntuk = (id) => (id === bagiId ? bagi : '');
+  const kunciUntuk = (id) => (kiriman && id === kiriman.id ? bagi : '');
   async function bukaKiriman() {
     if (!bagi || kirimanDibuka || !buka) return;
     kirimanDibuka = true;
@@ -24,7 +26,7 @@
     }
   }
   async function bagikan(teks) {
-    const url = location.origin + location.pathname + '?b=' + encodeURIComponent(saya.bagi);
+    const url = location.origin + '/' + saya.bagi;
     try {
       if (navigator.share)
         return await navigator.share({ title: 'Harapan 2027', text: 'Baca dan balas harapanku', url });
