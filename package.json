@@ -1,1 +1,10 @@
-{"name":"harapan-2027","private":true,"dependencies":{"firebase-admin":"^13.0.0"},"engines":{"node":"22.x"}}
+{
+  "name": "harapan-2027",
+  "private": true,
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
