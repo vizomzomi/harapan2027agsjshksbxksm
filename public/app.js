@@ -7,6 +7,42 @@
     fotoJadi,
     semua = [],
     selisih = 0;
+  // tautan kiriman teman: ?b=<id>.<tanda>
+  const bagi = new URLSearchParams(location.search).get('b') || '';
+  const bagiId = bagi.split('.')[0];
+  let kiriman,
+    kirimanDibuka = false;
+  const kunciUntuk = (id) => (id === bagiId ? bagi : '');
+  async function bukaKiriman() {
+    if (!bagi || kirimanDibuka || !buka) return;
+    kirimanDibuka = true;
+    try {
+      kiriman = (await api('kiriman&k=' + encodeURIComponent(bagi))).o;
+      location.hash = 'h-' + kiriman.id;
+    } catch (e) {
+      el('pesan').textContent = e.message;
+    }
+  }
+  async function bagikan(teks) {
+    const url = location.origin + location.pathname + '?b=' + encodeURIComponent(saya.bagi);
+    try {
+      if (navigator.share)
+        return await navigator.share({ title: 'Harapan 2027', text: 'Baca dan balas harapanku', url });
+      await navigator.clipboard.writeText(url);
+      teks.textContent = 'Tautan disalin';
+    } catch (e) {
+      if (e.name !== 'AbortError') prompt('Salin tautan ini:', url);
+    }
+  }
+  function tombolBagi() {
+    const t = buat('button', 'bagi', 'Bagikan');
+    t.type = 'button';
+    t.onclick = (e) => {
+      e.stopPropagation();
+      bagikan(t);
+    };
+    return t;
+  }
 
   async function api(a, body) {
     const r = await fetch('/api?a=' + a, {
@@ -360,6 +396,7 @@
       .forEach((b) => b.remove());
     if (saya.harapan) bola(saya.foto, 0, true);
     if (buka) ambilSemua().catch(() => {}); // tidak ditunggu, biar kapsul tidak tertahan
+    bukaKiriman();
     (d.bola || []).slice(0, TEMPAT.length - 1).forEach((foto, i) => bola(foto, i + 1));
     if (buka && saya.harapan) await bukaKapsul();
     aturJadwal(d.waktu);
@@ -678,7 +715,9 @@
           location.hash = 'h-' + o.id;
         };
         if (punya(o)) {
-          kaki.append(tombolPublik(o));
+          const aksi = buat('div', 'aksi-kartu');
+          aksi.append(tombolBagi(), tombolPublik(o));
+          kaki.append(aksi);
           if (galatPublik) b.append(buat('p', 'galat-publik', galatPublik));
         }
         return b;
@@ -728,7 +767,7 @@
           if (h.textContent === 'Hapus') return void (h.textContent = 'Yakin hapus?');
           const w = aktif;
           try {
-            const d = await api('hapus', { id: w, cid: c.id });
+            const d = await api('hapus', { id: w, cid: c.id, k: kunciUntuk(w) });
             if (w === aktif) tampilKomen(d.list);
           } catch (e) {
             h.textContent = e.message;
@@ -756,7 +795,8 @@
     el('kirimKomen').disabled = true;
     el('kirimKomen').textContent = '…';
     try {
-      const d = await api('komentar', { id: w, teks: el('teksKomen').value, balasKe });
+      const teks = el('teksKomen').value;
+      const d = await api('komentar', { id: w, teks, balasKe, k: kunciUntuk(w) });
       if (w === aktif) {
         el('teksKomen').value = '';
         batalBalas();
@@ -788,7 +828,10 @@
         if (!semua.length) el('isi').replaceChildren(buat('p', '', e.message));
       }
     } else {
-      const o = semua.find((x) => 'h-' + x.id === h);
+      const o =
+        semua.find((x) => 'h-' + x.id === h) ||
+        (kiriman && 'h-' + kiriman.id === h ? kiriman : null) ||
+        (h === 'h-' + saya.id && saya.harapan ? saya : null);
       if (!o) return void (location.hash = 'semua');
       aktif = o.id;
       batalBalas();
@@ -799,9 +842,13 @@
       el('dNama').textContent = o.nama;
       el('dHarapan').textContent = o.harapan;
       el('dBalasan').textContent = o.balasan;
+      el('dBagi').hidden = o.id !== saya.id;
+      el('dBagi').textContent = 'Bagikan tautan';
       el('komen').replaceChildren(buat('p', '', 'Memuat komentar…'));
       try {
-        const d = await api('komentar&id=' + o.id);
+        const d = await api(
+          'komentar&id=' + o.id + '&k=' + encodeURIComponent(kunciUntuk(o.id)),
+        );
         if (aktif === o.id) tampilKomen(d.list);
       } catch (e) {
         el('komen').replaceChildren(buat('p', '', e.message));
@@ -812,6 +859,8 @@
     location.hash = 'semua';
   };
   el('cari').oninput = tampilDaftar;
+  el('dBagi').onclick = () => bagikan(el('dBagi'));
+  if (bagi) el('judul').nextElementSibling.textContent = 'Daftar atau masuk untuk membaca harapan temanmu';
   // daftar diperbarui sendiri selama halamannya terbuka
   let memuatDaftar = false;
   setInterval(async () => {
@@ -827,6 +876,6 @@
   }, 8000);
   document.querySelectorAll('[data-kembali]').forEach((b) => (b.onclick = () => history.back()));
   onhashchange = rute;
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(null, '', location.pathname + location.search);
   muat();
 })();
