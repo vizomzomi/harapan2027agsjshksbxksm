@@ -169,7 +169,14 @@ module.exports = async (req, res) => {
         })),
       });
     }
+    // hanya foto pengirim lain (tanpa nama/harapan) untuk bola di kapsul
+    const bola = Object.entries((await users().get()).val() || {})
+      .filter(([k, v]) => k !== id && v.harapan)
+      .sort((x, y) => y[1].dikirim - x[1].dikirim)
+      .slice(0, 26)
+      .map(([, v]) => v.foto);
     res.json({
+      bola,
       buka,
       waktu: WAKTU,
       saya: { ...publik(id, d), balasan: buka ? d.balasan : undefined },
