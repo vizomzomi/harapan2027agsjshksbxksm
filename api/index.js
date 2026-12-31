@@ -136,10 +136,14 @@ module.exports = async (req, res) => {
       if (aksi === 'daftarharapan') {
         const jumlah = (await kom.get()).val() || {};
         const list = Object.entries(semua)
-          .filter(([, v]) => v.harapan && v.tampil === true)
+          .filter(([k, v]) => v.harapan && (v.tampil === true || k === id))
           .sort((x, y) => y[1].dikirim - x[1].dikirim)
           .slice(0, 300)
-          .map(([k, v]) => ({ ...publik(k, v), n: Object.keys(jumlah[k] || {}).length }));
+          .map(([k, v]) => ({
+            ...publik(k, v),
+            n: Object.keys(jumlah[k] || {}).length,
+            tampil: v.tampil === true,
+          }));
         return res.json({ list });
       }
       const w = String((req.method === 'POST' ? b.id : req.query.id) || '');
