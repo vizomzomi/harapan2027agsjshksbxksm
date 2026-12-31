@@ -20,8 +20,11 @@
     kirimanDibuka = true;
     try {
       kiriman = (await api('kiriman&k=' + encodeURIComponent(bagi))).o;
+      // bersihkan kode dari alamat: kembali atau refresh langsung ke halaman utama
+      history.replaceState(null, '', '/');
       location.hash = 'h-' + kiriman.id;
     } catch (e) {
+      if (e.status === 404) history.replaceState(null, '', '/');
       el('pesan').textContent = e.message;
     }
   }
