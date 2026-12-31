@@ -1060,3 +1060,7 @@ h3 {
   color: var(--redup);
   font-size: 0.85rem;
 }
+#harapan {
+  resize: none;
+  overflow: hidden;
+}

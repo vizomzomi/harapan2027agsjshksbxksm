@@ -417,6 +417,12 @@
     el('ok').disabled = false;
   };
   el('kapsul').onclick = getar;
+  // tinggi kolom mengikuti panjang teks
+  el('harapan').oninput = (e) => {
+    const t = e.target;
+    t.style.height = 'auto';
+    t.style.height = t.scrollHeight + t.offsetHeight - t.clientHeight + 'px';
+  };
   el('kirim').onclick = async () => {
     el('kirim').disabled = true;
     el('kirim').textContent = 'Mengirim…';
