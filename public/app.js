@@ -16,6 +16,7 @@ function getar() {
     { transform: 'none' }, { transform: 'scale(1.06,.93)' }, { transform: 'scale(.96,1.05) rotate(-6deg)' },
     { transform: 'rotate(5deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(1.5deg)' }, { transform: 'none' }
   ], { duration: 900, easing: 'ease-out' });
+  el('kapsul').querySelector('.atas').animate([{ translate: '0 0' }, { translate: '0 -22px' }, { translate: '0 0' }], { duration: 700, easing: 'ease-in-out' });
   el('kapsul').animate([{ filter: 'brightness(1.7)' }, { filter: 'brightness(1)' }], 600);
   el('kapsul').querySelectorAll('.bola').forEach((b, i) => {
     const arah = i % 2 ? 1 : -1;
@@ -26,14 +27,15 @@ function getar() {
 }
 for (let i = 0; i < 9; i++) {
   const d = document.createElement('i');
-  d.className = 'debu'; d.style.left = 8 + Math.random() * 82 + '%'; d.style.animationDelay = -i * .47 + 's';
+  d.className = 'debu'; d.style.left = 16 + Math.random() * 130 + 'px'; d.style.animationDelay = -i * .47 + 's';
   el('kapsul').append(d);
 }
 function bola(foto, i) {
   const b = new Image();
   b.src = foto; b.alt = ''; b.className = 'bola';
-  b.style.left = [36, 6, 66][i % 3] + '%';
-  b.style.bottom = 14 + Math.floor(i / 3) * 42 + 'px';
+  const [kiri, bawah] = [[44, 12], [84, 12], [64, 52], [24, 52], [104, 52], [64, 92], [24, 92], [104, 92], [64, 132], [24, 132], [104, 132]][i];
+  b.style.left = kiri + 'px';
+  b.style.bottom = bawah + 'px';
   b.style.animationDelay = i * .08 + 's, 1.5s';
   el('kapsul').append(b);
 }
@@ -51,7 +53,7 @@ async function render(d) {
   if (buka) {
     await ambilSemua().catch(() => {});
   }
-  if (buka) semua.filter(o => o.id !== saya.id).slice(0, 11).forEach((o, i) => bola(o.foto, i + 1));
+  if (buka) semua.filter(o => o.id !== saya.id).slice(0, 10).forEach((o, i) => bola(o.foto, i + 1));
   if (!el('hasil').hidden) await Sertifikat.tampil({ nama: saya.nama, foto: saya.foto, harapan: saya.harapan, balasan: saya.balasan });
   if (saya.harapan && !buka) setTimeout(muat, Math.min(Math.max(Date.parse('2027-01-01T00:00:00+07:00') - Date.now(), 5000), 36e5));
 }
@@ -122,47 +124,72 @@ function unduh(blob, nama) {
   a.href = URL.createObjectURL(blob); a.download = nama; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
+function kunci(ya) { el('gambar').disabled = el('video').disabled = ya; }
 el('gambar').onclick = () => {
-  el('gambar').disabled = true; Sertifikat.putar();
-  setTimeout(() => el('c').toBlob(b => { unduh(b, 'harapan-2027.png'); el('gambar').disabled = false; }), 4500);
+  kunci(true); Sertifikat.putar();
+  setTimeout(() => el('c').toBlob(b => { unduh(b, 'harapan-2027.png'); kunci(false); }), 4500);
 };
-async function rekamHalus() {
-  const fps = 30, total = fps * 9;
+
+const DETIK = 9;
+// Render bingkai demi bingkai: tidak patah walau HP lambat
+async function videoHalus() {
+  if (!window.VideoEncoder || !window.Mp4Muxer) return null;
+  const c = el('c'), dasar = { width: 1080, height: 1920, bitrate: 1e7 };
   let cfg;
-  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a']) {
-    const c = { codec, width: 1080, height: 1920, bitrate: 8e6, framerate: fps };
-    if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; }
+  for (const framerate of [60, 30]) {
+    for (const codec of ['avc1.64002a', 'avc1.4d002a', 'avc1.42002a']) {
+      const coba = { ...dasar, codec, framerate };
+      if ((await VideoEncoder.isConfigSupported(coba)).supported) { cfg = coba; break; }
+    }
+    if (cfg) break;
   }
-  if (!cfg) return false;
-  const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: 1080, height: 1920 }, fastStart: 'in-memory' });
-  let salah;
-  const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { salah = e; } });
-  enc.configure(cfg);
-  await Sertifikat.rekam(fps, total, async i => {
-    const frame = new VideoFrame(el('c'), { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
-    enc.encode(frame, { keyFrame: i % 60 === 0 }); frame.close();
-    if (salah) throw salah;
-    if (i % 3 === 0) { el('tVideo').textContent = Math.round(i / total * 100) + '%'; await new Promise(r => setTimeout(r)); }
-    while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 10));
+  if (!cfg) return null;
+  const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: 1080, height: 1920, frameRate: cfg.framerate }, fastStart: 'in-memory' });
+  let galat;
+  const enc = new VideoEncoder({ output: (potong, meta) => muxer.addVideoChunk(potong, meta), error: e => { galat = e; } });
+  const fps = cfg.framerate, total = DETIK * fps;
+  try {
+    enc.configure(cfg);
+    Sertifikat.mulaiRekam();
+    for (let i = 0; i < total; i++) {
+      if (galat) throw galat;
+      Sertifikat.bingkai(i * 1000 / fps);
+      const f = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
+      enc.encode(f, { keyFrame: i % (fps * 2) === 0 });
+      f.close();
+      if (i % 6 === 0 || enc.encodeQueueSize > 4) {
+        el('tVideo').textContent = 'Membuat ' + Math.round(i / total * 100) + '%';
+        do await new Promise(r => setTimeout(r)); while (enc.encodeQueueSize > 4 && !galat);
+      }
+    }
+    await enc.flush();
+    if (galat) throw galat;
+    muxer.finalize();
+    return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+  } finally {
+    if (enc.state !== 'closed') enc.close();
+    Sertifikat.selesaiRekam();
+  }
+}
+// Cadangan untuk browser lama: rekam layar kanvas
+function videoBiasa() {
+  return new Promise((selesai, gagal) => {
+    if (!window.MediaRecorder || !el('c').captureStream) return gagal(new Error('Browser ini belum bisa rekam video, coba Chrome.'));
+    const tipe = ['video/mp4', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+    const r = new MediaRecorder(el('c').captureStream(60), { mimeType: tipe, videoBitsPerSecond: 1e7 }), data = [];
+    r.ondataavailable = e => data.push(e.data);
+    r.onstop = () => selesai(new Blob(data, { type: tipe }));
+    el('tVideo').textContent = 'Merekam…';
+    Sertifikat.putar(); r.start(); setTimeout(() => r.stop(), DETIK * 1000);
   });
-  await enc.flush(); enc.close(); muxer.finalize();
-  unduh(new Blob([muxer.target.buffer], { type: 'video/mp4' }), 'harapan-2027.mp4');
-  return true;
 }
 el('video').onclick = async () => {
-  if (window.VideoEncoder && window.Mp4Muxer) {
-    el('video').disabled = el('gambar').disabled = true;
-    const beres = await rekamHalus().catch(e => { console.error(e); return false; });
-    el('video').disabled = el('gambar').disabled = false; el('tVideo').textContent = 'Video';
-    if (beres) return;
-  }
-  if (!window.MediaRecorder || !el('c').captureStream) return void (el('pesan').textContent = 'Browser ini belum bisa rekam video, coba Chrome.');
-  const tipe = ['video/mp4', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
-  const r = new MediaRecorder(el('c').captureStream(30), { mimeType: tipe, videoBitsPerSecond: 8e6 }), data = [];
-  r.ondataavailable = e => data.push(e.data);
-  r.onstop = () => { unduh(new Blob(data, { type: tipe }), 'harapan-2027.' + tipe.split('/')[1]); el('video').disabled = false; el('tVideo').textContent = 'Video'; };
-  el('video').disabled = true; el('tVideo').textContent = 'Merekam…';
-  Sertifikat.putar(); r.start(); setTimeout(() => r.stop(), 9000);
+  kunci(true); el('pesan').textContent = ''; el('tVideo').textContent = 'Menyiapkan…';
+  try {
+    const blob = await videoHalus().catch(e => (console.error(e), null)) || await videoBiasa();
+    unduh(blob, 'harapan-2027.' + blob.type.split('/')[1]);
+  } catch (e) { el('pesan').textContent = e.message; }
+  kunci(false); el('tVideo').textContent = 'Video';
 };
 
 function buat(tag, kelas, teks) {
@@ -172,15 +199,16 @@ function buat(tag, kelas, teks) {
   return e;
 }
 function gbr(src) { const i = new Image(); i.src = src; i.alt = ''; i.loading = 'lazy'; return i; }
-let tanda;
+let tergambar;
 function tampilDaftar() {
   const q = el('cari').value.toLowerCase();
-  const cocok = semua.filter(o => o.nama.toLowerCase().includes(q));
-  const baru = JSON.stringify([q, cocok.map(o => [o.id, o.n])]);
-  if (baru === tanda && el('isi').querySelector('.kartu')) return;
-  tanda = baru;
-  const hasil = cocok.map(o => {
-    const b = buat('button', 'kartu'), atas = buat('div', 'orang');
+  // data sama = jangan gambar ulang (penyebab kartu berkedip)
+  const tanda = JSON.stringify([q, semua.map(o => [o.id, o.n, o.harapan])]);
+  if (tanda === tergambar) return;
+  const pertama = tergambar === undefined;
+  tergambar = tanda;
+  const hasil = semua.filter(o => o.nama.toLowerCase().includes(q)).map(o => {
+    const b = buat('button', pertama ? 'kartu baru' : 'kartu'), atas = buat('div', 'orang');
     atas.append(gbr(o.foto), buat('b', '', o.nama));
     b.append(atas, buat('span', 'cuplik', o.harapan), buat('small', '', (o.n || 0) + ' komentar · Lihat selengkapnya'));
     b.onclick = () => { location.hash = 'h-' + o.id; };
@@ -239,7 +267,7 @@ async function rute() {
   if (h === 'semua') {
     el('daftar').hidden = false;
     if (semua.length) tampilDaftar(); else el('isi').replaceChildren(buat('p', '', 'Memuat…'));
-    try { await ambilSemua(); tampilDaftar(); } catch (e) { el('isi').replaceChildren(buat('p', '', e.message)); }
+    try { await ambilSemua(); tampilDaftar(); } catch (e) { if (!semua.length) el('isi').replaceChildren(buat('p', '', e.message)); }
   } else {
     const o = semua.find(x => 'h-' + x.id === h);
     if (!o) return void (location.hash = 'semua');
