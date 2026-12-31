@@ -1,0 +1,7 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "harapan2027": { ".indexOn": "dikirim" }
+  }
+}
